@@ -1,0 +1,27 @@
+<?php
+
+namespace App\Modules\Editorial;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+#[Fillable([
+    'title', 'slug', 'subtitle', 'eyebrow', 'summary', 'body', 'sources', 'credits',
+    'rights', 'seo_title', 'seo_description', 'custom_fields', 'planned_at',
+])]
+class Article extends Model
+{
+    public const EDITORIAL_TIMEZONE = 'America/Maceio';
+
+    protected function casts(): array
+    {
+        return ['planned_at' => 'datetime', 'custom_fields' => 'array'];
+    }
+
+    public function terms(): BelongsToMany
+    {
+        return $this->belongsToMany(EditorialTerm::class, 'article_terms')
+            ->withPivotValue('tenant_id', $this->tenant_id);
+    }
+}

@@ -14,3 +14,5 @@ erDiagram
 Cada domínio é único. Cada par de usuário e tenant tem um vínculo. A FK `memberships(tenant_id, role_id)` referencia `roles(tenant_id, id)`. As migrations do Laravel também mantêm sessões, cache, filas e tokens de recuperação.
 
 `audit_logs` registra eventos de identidade e mudanças administrativas com IDs de referência e timestamp UTC. `platform_admins` concede acesso à administração da plataforma de forma independente dos papéis por tenant. A configuração básica de nome e descrição fica em `tenants`.
+
+`articles` guarda o rascunho, metadados editoriais e data prevista em UTC. `editorial_terms` representa autores, editorias, tags e municípios. `article_terms` exige o mesmo tenant nos dois lados da associação por FKs compostas. Um item em uso só pode ser excluído depois de desvinculado dos artigos.

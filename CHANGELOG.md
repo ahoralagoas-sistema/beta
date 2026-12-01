@@ -2,6 +2,11 @@
 
 Este arquivo registra alterações efetivamente realizadas. Adotar versionamento semântico para releases futuras. A seção Não lançado não representa uma versão operacional.
 
+## [Não lançado] — F2.1 — 2026-11-30
+
+- Cadastro de rascunhos e das quatro classificações editoriais via painel. Campos de texto, metadados, SEO, data prevista e atributos personalizados persistidos.
+- Validação por tenant, permissões de rascunhos próprios e de gestão editorial, unicidade de slug e integridade referencial das classificações.
+
 ## [Não lançado] — F1.3–F1.5 — 2026-11-30
 
 - Identidade por portal com sessão vinculada ao tenant, rate limiting, recuperação de senha, 2FA e auditoria.

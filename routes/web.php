@@ -2,6 +2,9 @@
 
 use App\Modules\Administration\PlatformController;
 use App\Modules\Administration\PortalAdminController;
+use App\Modules\Editorial\ArticleController;
+use App\Modules\Editorial\EditorialTerm;
+use App\Modules\Editorial\EditorialTermController;
 use App\Modules\Identity\EnsureTenantIdentity;
 use App\Modules\Identity\PortalPasswordController;
 use App\Modules\Tenancy\ResolveTenant;
@@ -52,6 +55,19 @@ Route::prefix('admin')->middleware([ResolveTenant::class, EnsureTenantIdentity::
         Route::patch('/configuracoes', [PortalAdminController::class, 'update']);
         Route::get('/plataforma', [PlatformController::class, 'index'])->name('admin.platform');
         Route::patch('/plataforma/{portal}', [PlatformController::class, 'update'])->whereNumber('portal');
+
+        Route::get('/artigos', [ArticleController::class, 'index'])->name('editorial.articles');
+        Route::get('/artigos/novo', [ArticleController::class, 'create']);
+        Route::post('/artigos', [ArticleController::class, 'store']);
+        Route::get('/artigos/{article}', [ArticleController::class, 'show'])->whereNumber('article')->name('editorial.article');
+        Route::patch('/artigos/{article}', [ArticleController::class, 'update'])->whereNumber('article');
+        Route::delete('/artigos/{article}', [ArticleController::class, 'destroy'])->whereNumber('article');
+        Route::prefix('classificacao/{kind}')->whereIn('kind', array_keys(EditorialTerm::KINDS))->group(function (): void {
+            Route::get('/', [EditorialTermController::class, 'index']);
+            Route::post('/', [EditorialTermController::class, 'store']);
+            Route::patch('/{term}', [EditorialTermController::class, 'update'])->whereNumber('term');
+            Route::delete('/{term}', [EditorialTermController::class, 'destroy'])->whereNumber('term');
+        });
 
         Route::get('/seguranca', fn (Request $request) => Inertia::render('Admin/Security', [
             'portal' => $request->attributes->get(Tenant::class)->name,

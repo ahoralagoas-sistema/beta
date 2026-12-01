@@ -11,7 +11,7 @@ As fases são sequenciais por dependência, não promessas de prazo. Marcar [x] 
 Aceite: instalação reproduzível, dois tenants isolados, usuário sem permissão impedido pelo backend, testes executados. Depende apenas do ambiente e dependências.
 
 ## Fase 2 — CMS editorial (P0; depende F1)
-- [ ] F2.1 CRUD artigos, autores, editorias, tags e municípios; títulos, linha fina, chapéu, slug, resumo, fontes, créditos, direitos, SEO, campos personalizados e datas.
+- [x] F2.1 CRUD artigos, autores, editorias, tags e municípios; títulos, linha fina, chapéu, slug, resumo, fontes, créditos, direitos, SEO, campos personalizados e datas.
 - [ ] F2.2 Editor TipTap com blocos seguros: texto, listas, tabelas, citações, mídia, embeds autorizados, publicidade, links, PDF e boxes; autosave e preview.
 - [ ] F2.3 Versões, comparação/restauração, bloqueio de edição concorrente, comentários internos, pautas e calendário.
 - [ ] F2.4 Workflow de aprovação, agendamento idempotente, publicação, arquivo, lixeira, correções e notificações; filtros, busca e edição em massa.
