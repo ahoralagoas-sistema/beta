@@ -2,6 +2,11 @@
 
 Este arquivo registra alterações efetivamente realizadas. Adotar versionamento semântico para releases futuras. A seção Não lançado não representa uma versão operacional.
 
+## [Não lançado] — F2.3 — 2026-11-30
+
+- Histórico de revisões de artigos, comparação, restauração com controle de concorrência e comentários internos.
+- Pautas atribuídas a usuários do portal e calendário mensal com prazos e datas previstas.
+
 ## [Não lançado] — F2.2 — 2026-11-30
 
 - Editor TipTap com textos, listas, citações, tabelas, links, mídia, publicidade manual, documentos PDF e boxes. Validação de blocos, hosts de mídia e URLs no backend.

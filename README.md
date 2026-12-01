@@ -67,3 +67,5 @@ Consulte o [guia de implantação](docs/DEPLOYMENT.md) para o ambiente de testes
 No painel, abra **Artigos** para criar ou editar um rascunho e **Classificação** para cadastrar autores, editorias, tags e municípios. O conteúdo de rascunhos já criados é salvo automaticamente quando editado. A prévia exige acesso à matéria. Salve manualmente para persistir alterações de título, metadados e classificação.
 
 O editor aceita links HTTPS, vídeos via ID do YouTube e blocos de imagem, PDF e publicidade com URLs no host do portal ou nos hosts HTTPS configurados em `PUBLISHER_MEDIA_HOSTS` (separados por vírgula). O vídeo é carregado pelo navegador na prévia. Para imagem e PDF use endereços de conteúdo autorizado. Os blocos de publicidade são manuais e identificados. Campanhas e biblioteca de uploads seguem no roadmap.
+
+Abra **Histórico e comentários** em um rascunho para comparar versões, restaurar e registrar comentários internos. Use **Pautas** para distribuir tarefas e **Calendário** para consultar prazos e datas previstas de artigos no horário de Maceió.

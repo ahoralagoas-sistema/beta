@@ -18,3 +18,5 @@ Cada domínio é único. Cada par de usuário e tenant tem um vínculo. A FK `me
 `articles` guarda o rascunho, metadados editoriais e data prevista em UTC. `editorial_terms` representa autores, editorias, tags e municípios. `article_terms` exige o mesmo tenant nos dois lados da associação por FKs compostas. Um item em uso só pode ser excluído depois de desvinculado dos artigos.
 
 O documento TipTap é gravado em `articles.content` após validação da árvore e das URLs. `articles.revision` é incrementado em cada atualização e comparado antes de aceitar autosave. Rascunhos anteriores mantêm a coluna de texto e são convertidos para o formato estruturado ao editar.
+
+`article_versions` guarda a versão anterior antes de cada edição, inclusive autosave. A restauração exige revisão atual e cria uma nova revisão. `editorial_comments` pertence a um artigo do mesmo portal. `editorial_tasks` guarda pautas, prazos em UTC, status e responsáveis elegíveis por portal.

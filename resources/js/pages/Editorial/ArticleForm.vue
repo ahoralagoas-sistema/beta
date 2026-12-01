@@ -157,6 +157,7 @@ function proposeSlug() {
 <template>
     <AdminShell :portal="portal" :can-manage="canManage">
         <Link href="/admin/artigos" class="text-sm font-semibold text-teal-900 underline">Voltar aos rascunhos</Link>
+        <Link v-if="articleId" :href="entryUrl() + '/historico'" class="ml-4 text-sm font-semibold text-teal-900 underline">Histórico e comentários</Link>
         <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-950">{{ articleId ? 'Editar artigo' : 'Novo artigo' }}</h1>
         <p v-if="status" role="status" class="mt-4 text-teal-900">{{ status }}</p>
         <form class="mt-6 max-w-3xl space-y-7 rounded-xl border border-stone-200 bg-white p-5 sm:p-8" @submit.prevent="submit">

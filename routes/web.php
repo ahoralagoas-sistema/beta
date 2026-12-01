@@ -3,6 +3,8 @@
 use App\Modules\Administration\PlatformController;
 use App\Modules\Administration\PortalAdminController;
 use App\Modules\Editorial\ArticleController;
+use App\Modules\Editorial\EditorialActivityController;
+use App\Modules\Editorial\EditorialTaskController;
 use App\Modules\Editorial\EditorialTerm;
 use App\Modules\Editorial\EditorialTermController;
 use App\Modules\Identity\EnsureTenantIdentity;
@@ -64,6 +66,14 @@ Route::prefix('admin')->middleware([ResolveTenant::class, EnsureTenantIdentity::
         Route::patch('/artigos/{article}/conteudo', [ArticleController::class, 'content'])->whereNumber('article')->middleware('throttle:60,1');
         Route::get('/artigos/{article}/previa', [ArticleController::class, 'preview'])->whereNumber('article');
         Route::delete('/artigos/{article}', [ArticleController::class, 'destroy'])->whereNumber('article');
+        Route::get('/artigos/{article}/historico', [EditorialActivityController::class, 'index'])->whereNumber('article')->name('editorial.history');
+        Route::get('/artigos/{article}/historico/{version}', [EditorialActivityController::class, 'compare'])->whereNumber(['article', 'version']);
+        Route::post('/artigos/{article}/historico/{version}/restaurar', [EditorialActivityController::class, 'restore'])->whereNumber(['article', 'version']);
+        Route::post('/artigos/{article}/comentarios', [EditorialActivityController::class, 'comment'])->whereNumber('article');
+        Route::get('/pautas', [EditorialTaskController::class, 'index'])->name('editorial.tasks');
+        Route::post('/pautas', [EditorialTaskController::class, 'store']);
+        Route::patch('/pautas/{task}', [EditorialTaskController::class, 'update'])->whereNumber('task');
+        Route::get('/calendario', [EditorialTaskController::class, 'calendar']);
         Route::prefix('classificacao/{kind}')->whereIn('kind', array_keys(EditorialTerm::KINDS))->group(function (): void {
             Route::get('/', [EditorialTermController::class, 'index']);
             Route::post('/', [EditorialTermController::class, 'store']);

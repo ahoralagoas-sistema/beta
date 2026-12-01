@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -81,6 +82,7 @@ class ArticleController
         $revision = DB::transaction(function () use ($request, $draft, $input, $content): int {
             $fresh = $this->articles($request)->lockForUpdate()->findOrFail($draft->id);
             abort_if($fresh->revision !== (int) $input['revision'], 409, 'O rascunho foi alterado em outra sessão.');
+            ArticleVersion::capture($fresh);
             $fresh->content = $content;
             $fresh->revision++;
             $fresh->save();
@@ -108,7 +110,7 @@ class ArticleController
     private function find(Request $request, int $id): Article
     {
         $article = $this->articles($request)->findOrFail($id);
-        abort_unless($article->created_by === $request->user()->id || $this->isManager($request), 403);
+        Gate::authorize('update', [$article, $request->attributes->get(Tenant::class)]);
 
         return $article;
     }
@@ -200,6 +202,9 @@ class ArticleController
                     throw ValidationException::withMessages(['revision' => 'O rascunho foi alterado em outra sessão. Reabra a matéria antes de salvar.']);
                 }
                 $termIds = $this->termIds($draft, $data);
+                if ($draft->exists) {
+                    ArticleVersion::capture($draft);
+                }
                 $draft->fill(Arr::except($data, ['category_id', 'location_id', 'author_ids', 'tag_ids', 'planned_at', 'revision']));
                 if (array_key_exists('planned_at', $data)) {
                     $draft->planned_at = $data['planned_at'] === null ? null

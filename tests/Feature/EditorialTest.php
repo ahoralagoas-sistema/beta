@@ -109,6 +109,42 @@ class EditorialTest extends TestCase
             ->assertSeeText('Publicidade');
     }
 
+    public function test_history_restores_a_revision_and_keeps_internal_comments_scoped(): void
+    {
+        $tenant = $this->signIn(self::NORTH, 'gestor');
+        $this->post(self::NORTH.'/admin/artigos', ['title' => 'Primeiro título', 'slug' => 'historico'])->assertRedirect();
+        $id = DB::table('articles')->where('tenant_id', $tenant)->value('id');
+        $url = self::NORTH."/admin/artigos/{$id}";
+        $this->patch($url, ['title' => 'Segundo título', 'slug' => 'historico', 'revision' => 0])->assertRedirect();
+        $this->post($url.'/comentarios', ['text' => 'Confirme a fonte antes de publicar.'])->assertRedirect();
+        $version = DB::table('article_versions')->where(['tenant_id' => $tenant, 'article_id' => $id])->value('id');
+        $this->withoutVite()->get($url."/historico/{$version}")->assertInertia(fn (Assert $page) => $page
+            ->component('Editorial/Compare')->where('past.title', 'Primeiro título')->where('current.title', 'Segundo título')
+        );
+        $this->post($url."/historico/{$version}/restaurar", ['revision' => 1])->assertRedirect($url);
+        $this->assertDatabaseHas('articles', ['id' => $id, 'title' => 'Primeiro título', 'revision' => 2]);
+        $this->assertDatabaseCount('article_versions', 2);
+        $this->assertDatabaseHas('editorial_comments', ['article_id' => $id, 'text' => 'Confirme a fonte antes de publicar.']);
+        $this->signIn(self::SOUTH, 'gestor');
+        $this->get(self::SOUTH."/admin/artigos/{$id}/historico")->assertNotFound();
+    }
+
+    public function test_assignments_and_calendar_are_authored_and_scoped_to_the_portal(): void
+    {
+        $tenant = $this->signIn(self::NORTH, 'membro');
+        $memberId = DB::table('memberships')->where('tenant_id', $tenant)->value('user_id');
+        $this->postJson(self::NORTH.'/admin/pautas', ['title' => 'Apurar pauta'])->assertForbidden();
+        $this->signIn(self::NORTH, 'gestor');
+        $this->post(self::NORTH.'/admin/pautas', ['title' => 'Apurar pauta', 'assignee_id' => $memberId, 'due_at' => '2026-12-05T10:00'])
+            ->assertRedirect('/admin/pautas');
+        $this->assertDatabaseHas('editorial_tasks', ['tenant_id' => $tenant, 'assignee_id' => $memberId, 'due_at' => '2026-12-05 13:00:00']);
+        $this->withoutVite()->get(self::NORTH.'/admin/calendario?month=2026-12')->assertInertia(fn (Assert $page) => $page
+            ->component('Editorial/Calendar')->where('events.0.title', 'Apurar pauta')
+        );
+        $this->signIn(self::SOUTH, 'gestor');
+        $this->postJson(self::SOUTH.'/admin/pautas', ['title' => 'Tentar vínculo cruzado', 'assignee_id' => $memberId])->assertUnprocessable();
+    }
+
     private function signIn(string $url, string $role): int
     {
         $host = parse_url($url, PHP_URL_HOST);

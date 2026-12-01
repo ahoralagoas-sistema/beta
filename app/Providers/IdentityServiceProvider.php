@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Modules\Editorial\Article;
+use App\Modules\Editorial\ArticlePolicy;
 use App\Modules\Identity\EnsureTenantIdentity;
 use App\Modules\Tenancy\Hostname;
 use App\Modules\Tenancy\Tenant;
@@ -32,6 +34,7 @@ class IdentityServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        Gate::policy(Article::class, ArticlePolicy::class);
         Gate::policy(Tenant::class, TenantPolicy::class);
         Gate::define('manage-platform', function (User $user): bool {
             $host = Hostname::normalize((string) config('publisher.platform_host'));

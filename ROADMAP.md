@@ -13,7 +13,7 @@ Aceite: instalação reproduzível, dois tenants isolados, usuário sem permiss�
 ## Fase 2 — CMS editorial (P0; depende F1)
 - [x] F2.1 CRUD artigos, autores, editorias, tags e municípios; títulos, linha fina, chapéu, slug, resumo, fontes, créditos, direitos, SEO, campos personalizados e datas.
 - [x] F2.2 Editor TipTap com blocos seguros: texto, listas, tabelas, citações, mídia, embeds autorizados, publicidade, links, PDF e boxes; autosave e preview.
-- [ ] F2.3 Versões, comparação/restauração, bloqueio de edição concorrente, comentários internos, pautas e calendário.
+- [x] F2.3 Versões, comparação/restauração, bloqueio de edição concorrente, comentários internos, pautas e calendário.
 - [ ] F2.4 Workflow de aprovação, agendamento idempotente, publicação, arquivo, lixeira, correções e notificações; filtros, busca e edição em massa.
 - [ ] F2.5 Media Center: upload múltiplo, crédito/licença/alt, pastas/tags, deduplicação, thumbnails, WebP/AVIF conforme suporte, recorte e mídia responsiva.
 Aceite: jornalista cria rascunho, editor aprova, scheduler publica; versão restaurável; mídia isolada; conteúdo não publicado inacessível ao público.
