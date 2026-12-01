@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Modules\Identity\EnsureTenantIdentity;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -50,6 +51,37 @@ class PortalTest extends TestCase
         $this->patch($url.'/menu', ['links' => [['label' => 'Expediente', 'kind' => 'page', 'target' => $page]]])->assertRedirect();
         $this->withoutVite()->get('http://norte.example.test/paginas/expediente')->assertOk()->assertSeeText('Contato editorial');
         $this->get('http://norte.example.test/')->assertOk()->assertSee('/paginas/expediente', false);
+    }
+
+    public function test_home_layout_is_versioned_scheduled_and_deduplicated(): void
+    {
+        config(['publisher.public_portal' => true]);
+        $this->travelTo(Carbon::parse('2026-12-01 15:00:00', 'UTC'));
+        $host = 'http://norte.example.test';
+        $tenant = $this->portal('norte.example.test', 'Portal Norte');
+        $this->article($tenant, 'Notícia fixada', 'fixada', 'published');
+        $this->article($tenant, 'Notícia de última hora', 'ultima', 'published');
+        $article = DB::table('articles')->where('slug', 'fixada')->value('id');
+        $user = User::factory()->create();
+        $this->artisan('publisher:member-create', ['host' => 'norte.example.test', 'email' => $user->email, 'role' => 'gestor'])->assertSuccessful();
+        $this->actingAs($user)->withSession([EnsureTenantIdentity::SESSION_TENANT => $tenant])->withoutVite();
+
+        $this->post($host.'/admin/home', ['blocks' => [
+            ['type' => 'latest', 'title' => 'Últimas', 'limit' => 5],
+            ['type' => 'pinned', 'title' => 'Seleção da redação', 'articles' => [$article], 'limit' => 5],
+        ]])->assertRedirect();
+        $layout = DB::table('home_layout_versions')->where('tenant_id', $tenant)->value('id');
+        $this->get($host."/admin/home/{$layout}/previa")->assertOk()->assertSeeText('Seleção da redação');
+        $this->get($host.'/')->assertDontSeeText('Seleção da redação');
+        $this->post($host."/admin/home/{$layout}/ativar", ['scheduled_for' => '2026-12-01T12:10'])->assertRedirect();
+        $this->artisan('publisher:apply-home-layouts')->assertSuccessful();
+        $this->get($host.'/')->assertDontSeeText('Seleção da redação');
+
+        $this->travel(11)->minutes();
+        $this->artisan('publisher:apply-home-layouts')->assertSuccessful();
+        $this->artisan('publisher:apply-home-layouts')->assertSuccessful();
+        $body = $this->get($host.'/')->assertOk()->assertSeeText('Seleção da redação')->assertSeeText('Notícia de última hora');
+        $this->assertSame(1, substr_count($body->getContent(), 'Notícia fixada'));
     }
 
     private function portal(string $host, string $name): int

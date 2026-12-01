@@ -12,6 +12,7 @@ use App\Modules\Editorial\EditorialTermController;
 use App\Modules\Identity\EnsureTenantIdentity;
 use App\Modules\Identity\PortalPasswordController;
 use App\Modules\Media\MediaController;
+use App\Modules\Publishing\HomeAdminController;
 use App\Modules\Publishing\PortalController;
 use App\Modules\Publishing\PortalNavigation;
 use App\Modules\Publishing\RequirePublicPortal;
@@ -38,6 +39,7 @@ Route::get('/', function (Request $request, PortalController $portal) {
 })->name('home');
 
 Route::middleware([RequirePublicPortal::class, ResolveTenant::class])->group(function (): void {
+    Route::get('/noticias', [PortalController::class, 'news']);
     Route::get('/noticias/{slug}', [PortalController::class, 'article']);
     Route::get('/{kind}/{slug}', [PortalController::class, 'taxonomy'])->whereIn('kind', array_keys(PortalNavigation::GROUPS));
     Route::get('/busca', [PortalController::class, 'search']);
@@ -78,6 +80,11 @@ Route::prefix('admin')->middleware([ResolveTenant::class, EnsureTenantIdentity::
         Route::get('/plataforma', [PlatformController::class, 'index'])->name('admin.platform');
         Route::patch('/plataforma/{portal}', [PlatformController::class, 'update'])->whereNumber('portal');
 
+        Route::get('/home', [HomeAdminController::class, 'index'])->name('portal.home-manager');
+        Route::post('/home', [HomeAdminController::class, 'store']);
+        Route::get('/home/noticias', [HomeAdminController::class, 'options'])->middleware('throttle:60,1');
+        Route::get('/home/{version}/previa', [HomeAdminController::class, 'preview'])->whereNumber('version');
+        Route::post('/home/{version}/ativar', [HomeAdminController::class, 'activate'])->whereNumber('version');
         Route::get('/site', [SiteAdminController::class, 'index']);
         Route::post('/site/paginas', [SiteAdminController::class, 'savePage']);
         Route::patch('/site/paginas/{page}', [SiteAdminController::class, 'savePage'])->whereNumber('page');

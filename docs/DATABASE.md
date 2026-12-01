@@ -26,3 +26,5 @@ O documento TipTap é gravado em `articles.content` após validação da árvore
 `media` mantém metadados, hash SHA-256 único por portal, dimensões e variantes. Caminhos privados têm namespace por tenant. `article_media` é sincronizada com os blocos de biblioteca e exige o mesmo tenant dos dois lados por FKs compostas. Os originais ficam em armazenamento privado.
 
 `pages` guarda páginas institucionais com slug e visibilidade por tenant. A configuração de tema e menu fica em `tenants`; destinos de menu são resolvidos dentro do próprio portal e páginas em rascunho são omitidas.
+
+`home_layout_versions` guarda versões imutáveis dos blocos e o agendamento. `tenants.home_layout_id` aponta para a versão ativa; a leitura exige que a versão pertença ao próprio tenant. O agendador e a ativação manual serializam a troca pela linha do portal.

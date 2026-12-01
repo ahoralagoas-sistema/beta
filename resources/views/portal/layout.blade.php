@@ -34,6 +34,7 @@
     </div>
 </div>
 <main class="container main" id="conteudo">
+    @if($preview ?? false)<p class="message">Prévia privada da home.</p>@endif
     @yield('body')
 </main>
 <footer class="footer">

@@ -2,7 +2,6 @@
 
 namespace App\Modules\Publishing;
 
-use App\Modules\Editorial\Article;
 use App\Modules\Editorial\ArticlePreview;
 use App\Modules\Editorial\EditorialTerm;
 use App\Modules\Media\Media;
@@ -17,21 +16,36 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PortalController
 {
-    public function __construct(private readonly PortalNavigation $navigation) {}
+    public function __construct(private readonly PortalNavigation $navigation, private readonly PortalArticles $articles) {}
 
-    public function home(Tenant $tenant): View
+    public function home(Tenant $tenant, ?HomeLayout $layout = null, bool $preview = false): View
     {
+        $layout ??= $tenant->home_layout_id === null ? null : HomeLayout::forPortal($tenant)->find($tenant->home_layout_id);
+        $blocks = $layout === null ? [] : $this->articles->sections($tenant, $layout);
+        if ($blocks === []) {
+            return view('portal.listing', $this->layout($tenant) + [
+                'title' => 'Últimas notícias',
+                'items' => $this->listing($this->articles->published($tenant)),
+                'lead' => true, 'preview' => $preview,
+            ]);
+        }
+
+        return view('portal.home', $this->layout($tenant) + ['title' => 'Início', 'blocks' => $blocks, 'preview' => $preview]);
+    }
+
+    public function news(Request $request): View
+    {
+        $tenant = $request->attributes->get(Tenant::class);
+
         return view('portal.listing', $this->layout($tenant) + [
-            'title' => 'Últimas notícias',
-            'items' => $this->listing($this->articles($tenant)),
-            'lead' => true,
+            'title' => 'Últimas notícias', 'items' => $this->listing($this->articles->published($tenant)), 'lead' => true,
         ]);
     }
 
     public function article(Request $request, string $slug): View
     {
         $tenant = $request->attributes->get(Tenant::class);
-        $article = $this->articles($tenant)->where('slug', $slug)->firstOrFail();
+        $article = $this->articles->published($tenant)->where('slug', $slug)->firstOrFail();
         $content = $article->content === null ? null
             : (new ArticlePreview)->forTenant($tenant->id, $article->content, public: true)->render($article->content);
         $metadata = $article->terms()->whereIn('kind', array_keys(PortalNavigation::GROUPS))
@@ -49,7 +63,7 @@ class PortalController
     {
         $tenant = $request->attributes->get(Tenant::class);
         $term = EditorialTerm::where(['tenant_id' => $tenant->id, 'kind' => $kind, 'slug' => $slug])->firstOrFail();
-        $articles = $this->articles($tenant)->whereIn('articles.id', DB::table('article_terms')
+        $articles = $this->articles->published($tenant)->whereIn('articles.id', DB::table('article_terms')
             ->where(['tenant_id' => $tenant->id, 'editorial_term_id' => $term->id])->select('article_id'));
 
         return view('portal.listing', $this->layout($tenant) + [
@@ -64,7 +78,7 @@ class PortalController
         $raw = $request->query('q', '');
         abort_unless(is_string($raw) && mb_strlen($raw) <= 120, 422);
         $q = trim($raw);
-        $articles = $this->articles($tenant)->where(function (Builder $query) use ($q): void {
+        $articles = $this->articles->published($tenant)->where(function (Builder $query) use ($q): void {
             $search = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q).'%';
             $query->whereRaw("title LIKE ? ESCAPE '!'", [$search])
                 ->orWhereRaw("subtitle LIKE ? ESCAPE '!'", [$search])
@@ -91,7 +105,7 @@ class PortalController
     {
         $tenant = $request->attributes->get(Tenant::class);
         $used = DB::table('article_media')->where(['tenant_id' => $tenant->id, 'media_id' => $asset])
-            ->whereIn('article_id', $this->articles($tenant)->select('articles.id'))->exists();
+            ->whereIn('article_id', $this->articles->published($tenant)->select('articles.id'))->exists();
         abort_unless($used, 404);
         $image = Media::where('tenant_id', $tenant->id)->findOrFail($asset);
         $path = $image->variants[$size][$format] ?? null;
@@ -104,18 +118,9 @@ class PortalController
         ]);
     }
 
-    private function articles(Tenant $tenant): Builder
-    {
-        return Article::where(['tenant_id' => $tenant->id, 'status' => 'published'])->where('published_at', '<=', now());
-    }
-
     private function listing(Builder $articles): LengthAwarePaginator
     {
-        return $articles->select(['articles.id', 'articles.title', 'articles.slug', 'articles.subtitle', 'articles.eyebrow', 'articles.published_at'])
-            ->addSelect(['cover' => DB::table('article_media')->select('media_id')
-                ->whereColumn('article_media.tenant_id', 'articles.tenant_id')
-                ->whereColumn('article_media.article_id', 'articles.id')->orderBy('media_id')->limit(1)])
-            ->latest('published_at')->orderByDesc('id')->paginate(15);
+        return $this->articles->cards($articles)->paginate(15);
     }
 
     private function layout(Tenant $tenant): array

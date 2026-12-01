@@ -2,6 +2,10 @@
 
 Este arquivo registra alterações efetivamente realizadas. Adotar versionamento semântico para releases futuras. A seção Não lançado não representa uma versão operacional.
 
+## [Não lançado] — F3.2 — 2026-11-30
+
+- Gestão da home com blocos de notícias recentes, editorias e itens fixados. Reordenação, versões, ativação atômica, prévia, agendamento e deduplicação entre seções.
+
 ## [Não lançado] — F3.1 — 2026-11-30
 
 - Portal Blade SSR com home, artigo, autoria, editoria, município, busca e páginas institucionais.
