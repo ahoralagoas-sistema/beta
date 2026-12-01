@@ -12,6 +12,10 @@ use App\Modules\Editorial\EditorialTermController;
 use App\Modules\Identity\EnsureTenantIdentity;
 use App\Modules\Identity\PortalPasswordController;
 use App\Modules\Media\MediaController;
+use App\Modules\Publishing\PortalController;
+use App\Modules\Publishing\PortalNavigation;
+use App\Modules\Publishing\RequirePublicPortal;
+use App\Modules\Publishing\SiteAdminController;
 use App\Modules\Tenancy\ResolveTenant;
 use App\Modules\Tenancy\Tenant;
 use Illuminate\Http\Request;
@@ -19,8 +23,12 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function (Request $request) {
+Route::get('/', function (Request $request, PortalController $portal) {
     $tenant = Tenant::forHost($request->getHost());
+
+    if ($tenant !== null && config('publisher.public_portal')) {
+        return $request->header('X-Inertia') ? Inertia::location(route('home')) : $portal->home($tenant);
+    }
 
     return Inertia::render('Home', [
         'name' => $tenant?->name ?? config('app.name'),
@@ -28,6 +36,15 @@ Route::get('/', function (Request $request) {
         'portalAvailable' => $tenant !== null,
     ]);
 })->name('home');
+
+Route::middleware([RequirePublicPortal::class, ResolveTenant::class])->group(function (): void {
+    Route::get('/noticias/{slug}', [PortalController::class, 'article']);
+    Route::get('/{kind}/{slug}', [PortalController::class, 'taxonomy'])->whereIn('kind', array_keys(PortalNavigation::GROUPS));
+    Route::get('/busca', [PortalController::class, 'search']);
+    Route::get('/paginas/{slug}', [PortalController::class, 'page']);
+    Route::get('/imagens/{asset}/{size}/{format}', [PortalController::class, 'media'])
+        ->whereNumber('asset')->whereIn('size', ['s', 'm', 'l'])->whereIn('format', ['webp', 'avif']);
+});
 
 Route::prefix('admin')->middleware([ResolveTenant::class, EnsureTenantIdentity::class, 'auth.session'])->group(function (): void {
     Route::middleware('guest')->group(function (): void {
@@ -61,6 +78,10 @@ Route::prefix('admin')->middleware([ResolveTenant::class, EnsureTenantIdentity::
         Route::get('/plataforma', [PlatformController::class, 'index'])->name('admin.platform');
         Route::patch('/plataforma/{portal}', [PlatformController::class, 'update'])->whereNumber('portal');
 
+        Route::get('/site', [SiteAdminController::class, 'index']);
+        Route::post('/site/paginas', [SiteAdminController::class, 'savePage']);
+        Route::patch('/site/paginas/{page}', [SiteAdminController::class, 'savePage'])->whereNumber('page');
+        Route::patch('/site/menu', [SiteAdminController::class, 'menu']);
         Route::get('/midia', [MediaController::class, 'index'])->name('media.library');
         Route::post('/midia', [MediaController::class, 'store'])->middleware('throttle:15,1');
         Route::get('/midia-opcoes', [MediaController::class, 'options'])->middleware('throttle:60,1');

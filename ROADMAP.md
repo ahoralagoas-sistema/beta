@@ -19,7 +19,7 @@ Aceite: instalação reproduzível, dois tenants isolados, usuário sem permiss�
 Aceite: jornalista cria rascunho, editor aprova, scheduler publica; versão restaurável; mídia isolada; conteúdo não publicado inacessível ao público.
 
 ## Fase 3 — Portal público e SEO (P0; depende F2)
-- [ ] F3.1 Home, artigo, editoria, município, autor, busca, menus, páginas institucionais, temas configuráveis e identidade A Hora Alagoas.
+- [x] F3.1 Home, artigo, editoria, município, autor, busca, menus, páginas institucionais, temas configuráveis e identidade A Hora Alagoas.
 - [ ] F3.2 Home manager: fixação de notícias, drag/drop, blocos automáticos, deduplicação, preview, versões e agendamento.
 - [ ] F3.3 SEO: canonical, meta tags, OG, robots, sitemap geral/notícias/imagens, RSS, JSON-LD, breadcrumbs, 301/302, 404 e links internos.
 - [ ] F3.4 Mais lidas, relacionadas, breaking news, compartilhamento, newsletter CTA, leitura em áudio opcional e acessibilidade.

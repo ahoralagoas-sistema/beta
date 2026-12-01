@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="{{ $tenant->portal_theme }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{{ $title }} | {{ $tenant->name }}</title>
+    @vite('resources/css/portal.css')
+</head>
+<body>
+<a href="#conteudo" class="skip">Pular para o conteúdo</a>
+<header class="masthead">
+    <div class="container masthead-inner">
+        <a href="/" class="wordmark">{{ $tenant->name }}</a>
+        @if($tenant->tagline)<p>{{ $tenant->tagline }}</p>@endif
+    </div>
+</header>
+<div class="menu-wrapper">
+    <div class="container utilities">
+        @if($menu !== [])
+            <nav aria-label="Menu principal">
+                @foreach($menu as $link)
+                    <a href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+                @endforeach
+            </nav>
+        @else
+            <nav aria-label="Menu principal"><a href="/">Início</a></nav>
+        @endif
+        <form action="/busca" method="get" class="search">
+            <label for="busca" class="sr-only">Buscar no portal</label>
+            <input id="busca" type="search" name="q" maxlength="120" placeholder="Buscar no portal" value="{{ $q ?? '' }}">
+            <button>Buscar</button>
+        </form>
+    </div>
+</div>
+<main class="container main" id="conteudo">
+    @yield('body')
+</main>
+<footer class="footer">
+    <div class="container">
+        <a href="/" class="footer-name">{{ $tenant->name }}</a>
+        <a href="/admin/login">Acesso à redação</a>
+    </div>
+</footer>
+</body>
+</html>

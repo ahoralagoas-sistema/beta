@@ -5,7 +5,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
     plugins: [
-        laravel({ input: ['resources/js/app.ts'], refresh: true }),
+        laravel({ input: ['resources/js/app.ts', 'resources/css/portal.css'], refresh: true }),
         vue(),
         tailwindcss(),
     ],

@@ -18,3 +18,5 @@ Alterações posteriores de banco exigem backup verificado e revisão das migrat
 No cron da hospedagem, agende `cd /caminho/privado/do/release && /caminho/do/php artisan schedule:run` a cada minuto, usando o PHP e o diretório do release ativo. Confirme `php artisan schedule:list` e programe uma matéria de teste. A tarefa verifica o status, o tenant ativo e o horário em transação antes de publicar.
 
 Para a biblioteca, confira o GD em `composer check-platform-reqs` e WebP em `php -r 'var_export(gd_info());'`. AVIF é gerado automaticamente quando o GD o oferece. Ajuste os limites PHP de upload, POST e memória conforme o uso. O envio aceita até oito imagens com até 5 MB cada e limita dimensões e total de pixels no servidor.
+
+Para o teste da redação junto com a leitura SSR, habilite `PUBLISHER_PUBLIC_PORTAL=true` em um endereço isolado com controle de acesso do servidor. Refaça `php artisan config:cache` após alterar a configuração e confirme que uma conta anônima vê artigos publicados e recebe 404 para rascunhos, mídia inédita e domínios desconhecidos.

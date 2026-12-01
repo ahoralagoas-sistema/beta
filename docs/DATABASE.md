@@ -24,3 +24,5 @@ O documento TipTap é gravado em `articles.content` após validação da árvore
 `articles.publish_at` e `published_at` registram a programação e a publicação em UTC. `article_transitions` guarda mudanças e notas de correção. `editorial_notifications` é restrita ao destinatário no tenant. As transições, auditoria e notificações são gravadas na mesma transação.
 
 `media` mantém metadados, hash SHA-256 único por portal, dimensões e variantes. Caminhos privados têm namespace por tenant. `article_media` é sincronizada com os blocos de biblioteca e exige o mesmo tenant dos dois lados por FKs compostas. Os originais ficam em armazenamento privado.
+
+`pages` guarda páginas institucionais com slug e visibilidade por tenant. A configuração de tema e menu fica em `tenants`; destinos de menu são resolvidos dentro do próprio portal e páginas em rascunho são omitidas.

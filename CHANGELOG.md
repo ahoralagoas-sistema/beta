@@ -2,6 +2,11 @@
 
 Este arquivo registra alterações efetivamente realizadas. Adotar versionamento semântico para releases futuras. A seção Não lançado não representa uma versão operacional.
 
+## [Não lançado] — F3.1 — 2026-11-30
+
+- Portal Blade SSR com home, artigo, autoria, editoria, município, busca e páginas institucionais.
+- Menus e temas por portal, renderização de mídia vinculada a notícias publicadas e proteção de rascunhos no domínio público.
+
 ## [Não lançado] — F2.5 — 2026-11-30
 
 - Biblioteca de mídia isolada por portal, com uploads múltiplos, deduplicação, crédito, licença, alt, pastas, tags e recorte.

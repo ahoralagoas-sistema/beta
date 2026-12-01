@@ -73,3 +73,7 @@ Abra **Histórico e comentários** em um rascunho para comparar versões, restau
 Em **Fluxo editorial**, envie um artigo com conteúdo para revisão. Gestores podem aprovar, solicitar alterações, publicar, agendar, arquivar e registrar correções de título com nota. A lista de artigos tem busca, filtro por estado e ações de arquivo, lixeira e restauração em lote. Consulte o [guia de implantação](docs/DEPLOYMENT.md) para ligar o cron. A renderização pública segue na Fase 3.
 
 Em **Mídia**, envie JPEG, PNG ou WebP, preencha crédito, licença e texto alternativo, e organize em pastas e tags. O editor usa **Adicionar mídia ou box → Imagem da biblioteca** para inserir uma imagem real de seu portal. O processamento gera WebP e, quando disponível no GD, AVIF.
+
+## Portal de leitura
+
+Cadastre o nome do veículo, como **A Hora Alagoas**, e escolha o tema em **Configurações**. Em **Portal**, gerencie páginas institucionais e o menu. O portal Blade exibe notícias publicadas, busca, autorias, editorias e municípios do domínio atual. Ative `PUBLISHER_PUBLIC_PORTAL=true` no ambiente de testes para habilitar leitura. As páginas de leitura usam noindex nesta etapa.

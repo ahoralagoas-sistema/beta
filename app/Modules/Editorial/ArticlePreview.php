@@ -8,8 +8,11 @@ final class ArticlePreview
 {
     private array $media = [];
 
-    public function forTenant(int $tenantId, array $document): self
+    private bool $public = false;
+
+    public function forTenant(int $tenantId, array $document, bool $public = false): self
     {
+        $this->public = $public;
         $this->media = Media::where('tenant_id', $tenantId)->whereIn('id', ArticleDocument::mediaIds($document))
             ->get(['id', 'alt', 'credit', 'license', 'variants'])->keyBy('id')->all();
 
@@ -91,7 +94,7 @@ final class ArticlePreview
         if ($image === null) {
             return '';
         }
-        $asset = "/admin/midia/{$id}/arquivo";
+        $asset = $this->public ? "/imagens/{$id}" : "/admin/midia/{$id}/arquivo";
         $large = $this->variant($image, $asset, 'l', '(min-width: 900px)');
         $medium = $this->variant($image, $asset, 'm', '(min-width: 480px)');
         $smallAvif = isset($image->variants['s']['avif']) ? '<source srcset="'.$asset.'/s/avif" type="image/avif">' : '';

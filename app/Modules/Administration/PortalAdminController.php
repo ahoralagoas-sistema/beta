@@ -2,11 +2,13 @@
 
 namespace App\Modules\Administration;
 
+use App\Modules\Publishing\PortalNavigation;
 use App\Modules\Tenancy\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -35,6 +37,8 @@ class PortalAdminController
             'portal' => $tenant->name,
             'name' => $tenant->name,
             'tagline' => $tenant->tagline,
+            'theme' => $tenant->portal_theme,
+            'themes' => PortalNavigation::THEMES,
             'canManagePlatform' => Gate::allows('manage-platform'),
             'status' => $request->session()->get('status'),
         ]);
@@ -47,6 +51,7 @@ class PortalAdminController
         $values = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'tagline' => ['nullable', 'string', 'max:180'],
+            'portal_theme' => ['sometimes', Rule::in(array_keys(PortalNavigation::THEMES))],
         ], [
             'name.required' => 'Informe o nome do portal.',
             'name.max' => 'O nome deve ter no máximo 120 caracteres.',

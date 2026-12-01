@@ -11,7 +11,7 @@ class Tenant extends Model
 {
     protected function casts(): array
     {
-        return ['active' => 'boolean'];
+        return ['active' => 'boolean', 'portal_menu' => 'array'];
     }
 
     public function domains(): HasMany
