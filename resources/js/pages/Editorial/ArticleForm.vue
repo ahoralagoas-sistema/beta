@@ -141,7 +141,7 @@ onUnmounted(() => {
 });
 
 function remove() {
-    if (window.confirm('Excluir este rascunho? A exclusão é definitiva.')) {
+    if (window.confirm('Mover este rascunho para a lixeira?')) {
         clearTimeout(saveTimer);
         form.delete(entryUrl());
     }
@@ -156,7 +156,8 @@ function proposeSlug() {
 
 <template>
     <AdminShell :portal="portal" :can-manage="canManage">
-        <Link href="/admin/artigos" class="text-sm font-semibold text-teal-900 underline">Voltar aos rascunhos</Link>
+        <Link href="/admin/artigos" class="text-sm font-semibold text-teal-900 underline">Voltar aos artigos</Link>
+        <Link v-if="articleId" :href="entryUrl() + '/fluxo'" class="ml-4 text-sm font-semibold text-teal-900 underline">Fluxo editorial</Link>
         <Link v-if="articleId" :href="entryUrl() + '/historico'" class="ml-4 text-sm font-semibold text-teal-900 underline">Histórico e comentários</Link>
         <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-950">{{ articleId ? 'Editar artigo' : 'Novo artigo' }}</h1>
         <p v-if="status" role="status" class="mt-4 text-teal-900">{{ status }}</p>
@@ -234,7 +235,7 @@ function proposeSlug() {
             </ul>
             <div class="flex flex-wrap items-center gap-4">
                 <button :disabled="form.processing || saving || saveState === 'conflict'" class="rounded-lg bg-teal-800 px-4 py-2 font-semibold text-white disabled:opacity-60">Salvar rascunho</button>
-                <button v-if="articleId" type="button" :disabled="form.processing || saving" class="text-sm font-semibold text-red-800 underline" @click="remove">Excluir rascunho</button>
+                <button v-if="articleId" type="button" :disabled="form.processing || saving" class="text-sm font-semibold text-red-800 underline" @click="remove">Mover para a lixeira</button>
             </div>
         </form>
     </AdminShell>

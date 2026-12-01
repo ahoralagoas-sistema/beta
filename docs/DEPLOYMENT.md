@@ -12,3 +12,7 @@ Use um site novo ou subdomínio isolado com PHP 8.3+, Composer 2, PDO MySQL, HTT
 6. Rode `php artisan config:cache` e `php artisan view:cache`. Valide HTTPS, `/up`, assets compilados, login, logout, sessão, banco e o bloqueio de rotas em host desconhecido. Mantenha o release anterior para voltar o código em caso de falha.
 
 Alterações posteriores de banco exigem backup verificado e revisão das migrations. Credenciais e arquivos de ambiente ficam no servidor. A mera sincronização do Git para a raiz do site não executa Composer, migrations ou build dos assets.
+
+## Processar o agendamento
+
+No cron da hospedagem, agende `cd /caminho/privado/do/release && /caminho/do/php artisan schedule:run` a cada minuto, usando o PHP e o diretório do release ativo. Confirme `php artisan schedule:list` e programe uma matéria de teste. A tarefa verifica o status, o tenant ativo e o horário em transação antes de publicar.

@@ -23,12 +23,24 @@ class ArticleController
     {
         $tenant = $request->attributes->get(Tenant::class);
         $manager = $this->isManager($request);
-        $articles = $this->articles($request)->when(! $manager, fn (Builder $query) => $query->where('created_by', $request->user()->id));
+        $filter = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::in(array_keys(ArticleWorkflow::STATUSES))],
+        ]);
+        $articles = Article::where('tenant_id', $tenant->id)
+            ->when(! $manager, fn (Builder $query) => $query->where('created_by', $request->user()->id))
+            ->when(isset($filter['status']), fn (Builder $query) => $query->where('status', $filter['status']))
+            ->when(isset($filter['q']), fn (Builder $query) => $query->where(function (Builder $search) use ($filter): void {
+                $needle = '%'.$filter['q'].'%';
+                $search->whereLike('title', $needle)->orWhereLike('slug', $needle);
+            }));
 
         return Inertia::render('Editorial/Index', [
             'portal' => $tenant->name,
             'canManage' => $manager,
-            'articles' => $articles->orderByDesc('id')->paginate(25, ['id', 'title', 'slug', 'status']),
+            'filters' => $filter,
+            'statuses' => ArticleWorkflow::STATUSES,
+            'articles' => $articles->orderByDesc('id')->paginate(25, ['id', 'title', 'slug', 'status'])->withQueryString(),
             'status' => $request->session()->get('status'),
         ]);
     }
@@ -49,9 +61,14 @@ class ArticleController
         return $this->persist($request, $article);
     }
 
-    public function show(Request $request, int $article): Response
+    public function show(Request $request, int $article): Response|RedirectResponse
     {
-        return $this->form($request, $this->find($request, $article));
+        $draft = $this->findVisible($request, $article);
+        if ($draft->status !== 'draft') {
+            return redirect()->route('editorial.workflow', $article);
+        }
+
+        return $this->form($request, $draft);
     }
 
     public function update(Request $request, int $article): RedirectResponse
@@ -59,15 +76,17 @@ class ArticleController
         return $this->persist($request, $this->find($request, $article));
     }
 
-    public function destroy(Request $request, int $article): RedirectResponse
+    public function destroy(Request $request, int $article, ArticleWorkflow $workflow): RedirectResponse
     {
-        $draft = $this->find($request, $article);
+        DB::transaction(function () use ($request, $article, $workflow): void {
+            $tenant = $request->attributes->get(Tenant::class);
+            abort_if(Tenant::where('active', true)->lockForUpdate()->find($tenant->id) === null, 404);
+            $draft = $this->articles($request)->lockForUpdate()->findOrFail($article);
+            Gate::authorize('update', [$draft, $tenant]);
+            $workflow->apply($draft, $tenant, $request->user(), ['action' => 'trash'], $this->isManager($request));
+        }, attempts: 3);
 
-        DB::transaction(function () use ($request, $draft): void {
-            $this->articles($request)->lockForUpdate()->findOrFail($draft->id)->delete();
-        });
-
-        return redirect()->route('editorial.articles')->with('status', 'Rascunho excluído.');
+        return redirect()->route('editorial.articles')->with('status', 'Rascunho movido para a lixeira.');
     }
 
     public function content(Request $request, int $article): JsonResponse
@@ -95,7 +114,8 @@ class ArticleController
 
     public function preview(Request $request, int $article): \Illuminate\Http\Response
     {
-        $draft = $this->find($request, $article);
+        $draft = $this->findVisible($request, $article);
+        abort_if($draft->status === 'trashed', 404);
 
         return response()->view('editorial.preview', [
             'article' => $draft,
@@ -105,6 +125,15 @@ class ArticleController
             'Referrer-Policy' => 'no-referrer',
             'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; img-src https:; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
         ]);
+    }
+
+    private function findVisible(Request $request, int $id): Article
+    {
+        $tenant = $request->attributes->get(Tenant::class);
+        $article = Article::where('tenant_id', $tenant->id)->findOrFail($id);
+        Gate::authorize('view', [$article, $tenant]);
+
+        return $article;
     }
 
     private function find(Request $request, int $id): Article

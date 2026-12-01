@@ -7,7 +7,7 @@ const props = defineProps<{
     portal: string; canManage: boolean; articleId: number; title: string;
     versionId: number; pastRevision: number; revision: number;
     past: Record<string, unknown>; current: Record<string, unknown>;
-    pastText: string | null; currentText: string | null; contentChanged: boolean;
+    editable: boolean; pastText: string | null; currentText: string | null; contentChanged: boolean;
 }>();
 const path = '/admin/artigos/' + props.articleId + '/historico';
 const form = useForm({ revision: props.revision });
@@ -58,7 +58,7 @@ function restore() {
                 </dd>
             </div>
         </dl>
-        <button type="button" :disabled="form.processing" class="mt-6 rounded-lg bg-teal-800 px-4 py-2 font-semibold text-white disabled:opacity-60" @click="restore">Restaurar versão {{ pastRevision + 1 }}</button>
+        <button v-if="editable" type="button" :disabled="form.processing" class="mt-6 rounded-lg bg-teal-800 px-4 py-2 font-semibold text-white disabled:opacity-60" @click="restore">Restaurar versão {{ pastRevision + 1 }}</button>
         <p v-if="form.errors.revision" role="alert" class="mt-3 text-sm text-red-800">{{ form.errors.revision }}</p>
     </AdminShell>
 </template>

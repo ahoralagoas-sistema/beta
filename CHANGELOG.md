@@ -2,6 +2,11 @@
 
 Este arquivo registra alterações efetivamente realizadas. Adotar versionamento semântico para releases futuras. A seção Não lançado não representa uma versão operacional.
 
+## [Não lançado] — F2.4 — 2026-11-30
+
+- Fluxo de revisão, aprovação, agendamento idempotente, publicação, arquivo, lixeira e correção de título com nota.
+- Busca e filtro de artigos, operações em lote e notificações por portal. Passos de cron documentados.
+
 ## [Não lançado] — F2.3 — 2026-11-30
 
 - Histórico de revisões de artigos, comparação, restauração com controle de concorrência e comentários internos.

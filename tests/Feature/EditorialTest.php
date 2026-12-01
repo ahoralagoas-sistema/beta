@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Modules\Identity\EnsureTenantIdentity;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -56,7 +57,7 @@ class EditorialTest extends TestCase
         );
         $this->signIn(self::NORTH, 'gestor');
         $this->delete(self::NORTH."/admin/artigos/{$articleId}")->assertRedirect('/admin/artigos');
-        $this->assertDatabaseMissing('articles', ['id' => $articleId]);
+        $this->assertDatabaseHas('articles', ['id' => $articleId, 'status' => 'trashed']);
     }
 
     public function test_autosave_validates_blocks_and_prevents_stale_overwrites(): void
@@ -143,6 +144,30 @@ class EditorialTest extends TestCase
         );
         $this->signIn(self::SOUTH, 'gestor');
         $this->postJson(self::SOUTH.'/admin/pautas', ['title' => 'Tentar vínculo cruzado', 'assignee_id' => $memberId])->assertUnprocessable();
+    }
+
+    public function test_review_approval_and_scheduled_publication_are_idempotent(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-01 15:00:00', 'UTC'));
+        $tenant = $this->signIn(self::NORTH, 'membro');
+        $this->post(self::NORTH.'/admin/artigos', ['title' => 'Notícia', 'slug' => 'noticia', 'body' => 'Conteúdo apto à revisão.'])->assertRedirect();
+        $id = DB::table('articles')->where('tenant_id', $tenant)->value('id');
+        $url = self::NORTH."/admin/artigos/{$id}/fluxo";
+        $this->postJson($url, ['action' => 'approve', 'revision' => 0])->assertForbidden();
+        $this->post($url, ['action' => 'submit', 'revision' => 0])->assertRedirect();
+        $this->assertDatabaseHas('articles', ['id' => $id, 'status' => 'in_review']);
+
+        $this->signIn(self::NORTH, 'gestor');
+        $this->post($url, ['action' => 'approve', 'revision' => 1])->assertRedirect();
+        $this->post($url, ['action' => 'schedule', 'revision' => 2, 'publish_at' => '2026-12-01T12:10'])->assertRedirect();
+        $this->artisan('publisher:publish-due')->assertSuccessful();
+        $this->assertDatabaseHas('articles', ['id' => $id, 'status' => 'scheduled']);
+        $this->travel(11)->minutes();
+        $this->artisan('publisher:publish-due')->assertSuccessful();
+        $this->artisan('publisher:publish-due')->assertSuccessful();
+        $this->assertDatabaseHas('articles', ['id' => $id, 'status' => 'published']);
+        $this->assertSame(1, DB::table('audit_logs')->where('event', 'editorial.published')->count());
+        $this->assertSame(1, DB::table('editorial_notifications')->where('event', 'published')->count());
     }
 
     private function signIn(string $url, string $role): int

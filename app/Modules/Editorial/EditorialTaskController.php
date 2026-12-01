@@ -76,10 +76,13 @@ class EditorialTaskController
         $tenant = $request->attributes->get(Tenant::class);
         $context = $this->context($request);
 
-        $articles = DB::table('articles')->where(['tenant_id' => $tenant->id, 'status' => 'draft'])
+        $articles = DB::table('articles')->where('tenant_id', $tenant->id)->whereIn('status', ['draft', 'scheduled'])
             ->when(! $context['canManage'], fn (Builder $query) => $query->where('created_by', $request->user()->id))
-            ->where('planned_at', '>=', $firstUtc)->where('planned_at', '<', $nextUtc)
-            ->selectRaw("id, title, planned_at as event_at, 'artigo' as kind");
+            ->where(function (Builder $query) use ($firstUtc, $nextUtc): void {
+                $query->where(fn (Builder $draft) => $draft->where('status', 'draft')->where('planned_at', '>=', $firstUtc)->where('planned_at', '<', $nextUtc))
+                    ->orWhere(fn (Builder $scheduled) => $scheduled->where('status', 'scheduled')->where('publish_at', '>=', $firstUtc)->where('publish_at', '<', $nextUtc));
+            })
+            ->selectRaw("id, title, COALESCE(publish_at, planned_at) as event_at, CASE WHEN status = 'scheduled' THEN 'publicacao' ELSE 'artigo' END as kind");
         $tasks = $this->tasks($request)->where('due_at', '>=', $firstUtc)->where('due_at', '<', $nextUtc)
             ->selectRaw("id, title, due_at as event_at, 'pauta' as kind");
         $events = DB::query()->fromSub($articles->unionAll($tasks), 'events')->orderBy('event_at')->orderBy('kind')->orderBy('id')

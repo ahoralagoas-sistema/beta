@@ -69,3 +69,5 @@ No painel, abra **Artigos** para criar ou editar um rascunho e **Classificação
 O editor aceita links HTTPS, vídeos via ID do YouTube e blocos de imagem, PDF e publicidade com URLs no host do portal ou nos hosts HTTPS configurados em `PUBLISHER_MEDIA_HOSTS` (separados por vírgula). O vídeo é carregado pelo navegador na prévia. Para imagem e PDF use endereços de conteúdo autorizado. Os blocos de publicidade são manuais e identificados. Campanhas e biblioteca de uploads seguem no roadmap.
 
 Abra **Histórico e comentários** em um rascunho para comparar versões, restaurar e registrar comentários internos. Use **Pautas** para distribuir tarefas e **Calendário** para consultar prazos e datas previstas de artigos no horário de Maceió.
+
+Em **Fluxo editorial**, envie um artigo com conteúdo para revisão. Gestores podem aprovar, solicitar alterações, publicar, agendar, arquivar e registrar correções de título com nota. A lista de artigos tem busca, filtro por estado e ações de arquivo, lixeira e restauração em lote. Consulte o [guia de implantação](docs/DEPLOYMENT.md) para ligar o cron. A renderização pública segue na Fase 3.

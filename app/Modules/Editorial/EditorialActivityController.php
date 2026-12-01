@@ -87,6 +87,7 @@ class EditorialActivityController
 
         DB::transaction(function () use ($request, $article, $version, $input): void {
             $draft = $this->draft($request, $article, lock: true);
+            Gate::authorize('update', [$draft, $request->attributes->get(Tenant::class)]);
             if ($draft->revision !== (int) $input['revision']) {
                 throw ValidationException::withMessages(['revision' => 'O rascunho mudou. Reabra a comparação antes de restaurar.']);
             }
@@ -121,9 +122,9 @@ class EditorialActivityController
     private function draft(Request $request, int $id, bool $lock = false): Article
     {
         $tenant = $request->attributes->get(Tenant::class);
-        $draft = Article::where(['tenant_id' => $tenant->id, 'status' => 'draft'])
+        $draft = Article::where('tenant_id', $tenant->id)->where('status', '<>', 'trashed')
             ->when($lock, fn ($query) => $query->lockForUpdate())->findOrFail($id);
-        Gate::authorize('update', [$draft, $tenant]);
+        Gate::authorize('view', [$draft, $tenant]);
 
         return $draft;
     }
@@ -143,6 +144,7 @@ class EditorialActivityController
             'articleId' => $draft->id,
             'title' => $draft->title,
             'status' => $request->session()->get('status'),
+            'editable' => $draft->status === 'draft',
         ];
     }
 

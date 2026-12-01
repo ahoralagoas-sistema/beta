@@ -7,8 +7,9 @@ import PaginationLinks from '../../components/PaginationLinks.vue';
 const props = defineProps<{
     portal: string; canManage: boolean; month: string; previousMonth: string; nextMonth: string;
     previousPage: string | null; nextPage: string | null;
-    events: { title: string; event_at: string; id: number; kind: 'artigo' | 'pauta' }[];
+    events: { title: string; event_at: string; id: number; kind: 'artigo' | 'pauta' | 'publicacao' }[];
 }>();
+const eventTypes = { artigo: 'Data prevista de artigo', pauta: 'Prazo de pauta', publicacao: 'Publicação agendada' };
 const monthInput = ref(props.month);
 watch(() => props.month, month => { monthInput.value = month; });
 </script>
@@ -30,8 +31,8 @@ watch(() => props.month, month => { monthInput.value = month; });
         <p v-if="!events.length" class="mt-6 text-slate-700">Nenhum artigo ou pauta com data neste mês.</p>
         <ul v-else class="mt-6 divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
             <li v-for="item in events" :key="item.kind + item.id" class="p-4">
-                <p class="text-sm font-semibold text-slate-700">{{ item.event_at }} · {{ item.kind === 'artigo' ? 'Data prevista de artigo' : 'Prazo de pauta' }}</p>
-                <Link :href="item.kind === 'artigo' ? '/admin/artigos/' + item.id : '/admin/pautas'" class="break-words font-semibold text-teal-900 underline">{{ item.title }}</Link>
+                <p class="text-sm font-semibold text-slate-700">{{ item.event_at }} · {{ eventTypes[item.kind] }}</p>
+                <Link :href="item.kind === 'pauta' ? '/admin/pautas' : '/admin/artigos/' + item.id" class="break-words font-semibold text-teal-900 underline">{{ item.title }}</Link>
             </li>
         </ul>
         <PaginationLinks :previous="previousPage" :next="nextPage" />
