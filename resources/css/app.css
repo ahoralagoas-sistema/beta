@@ -2,3 +2,25 @@
 
 @source '../js';
 @source '../views';
+
+.article-editor-action {
+    @apply rounded-md border border-slate-400 px-2.5 py-1.5 text-sm font-semibold text-slate-900 disabled:opacity-60;
+}
+
+.article-editor-action[aria-pressed="true"] {
+    @apply border-teal-800 bg-teal-100;
+}
+
+.article-editor-content {
+    @apply min-h-56 space-y-2 overflow-x-auto break-words p-3 outline-offset-2;
+}
+
+.article-editor-content h2 { @apply text-xl font-bold; }
+.article-editor-content h3 { @apply text-lg font-bold; }
+.article-editor-content ul { @apply list-disc pl-6; }
+.article-editor-content ol { @apply list-decimal pl-6; }
+.article-editor-content a { @apply text-teal-800 underline; }
+.article-editor-content blockquote, .article-editor-block { @apply border-l-4 border-teal-800 bg-teal-50 px-3 py-2; }
+.article-editor-content td, .article-editor-content th { @apply min-w-16 border border-slate-400 p-2 align-top; }
+.article-editor-content th { @apply bg-stone-100; }
+.article-editor-content .selectedCell, .article-editor-content .ProseMirror-selectednode { @apply outline-2 outline-teal-700; }

@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [InertiaMiddleware::class]);
         $middleware->redirectUsersTo('/admin');
+        $middleware->trimStrings(except: ['content.*.text', 'content.*.attrs.caption']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

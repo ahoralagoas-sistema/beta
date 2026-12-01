@@ -61,6 +61,8 @@ Route::prefix('admin')->middleware([ResolveTenant::class, EnsureTenantIdentity::
         Route::post('/artigos', [ArticleController::class, 'store']);
         Route::get('/artigos/{article}', [ArticleController::class, 'show'])->whereNumber('article')->name('editorial.article');
         Route::patch('/artigos/{article}', [ArticleController::class, 'update'])->whereNumber('article');
+        Route::patch('/artigos/{article}/conteudo', [ArticleController::class, 'content'])->whereNumber('article')->middleware('throttle:60,1');
+        Route::get('/artigos/{article}/previa', [ArticleController::class, 'preview'])->whereNumber('article');
         Route::delete('/artigos/{article}', [ArticleController::class, 'destroy'])->whereNumber('article');
         Route::prefix('classificacao/{kind}')->whereIn('kind', array_keys(EditorialTerm::KINDS))->group(function (): void {
             Route::get('/', [EditorialTermController::class, 'index']);

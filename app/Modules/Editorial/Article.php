@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable([
     'title', 'slug', 'subtitle', 'eyebrow', 'summary', 'body', 'sources', 'credits',
-    'rights', 'seo_title', 'seo_description', 'custom_fields', 'planned_at',
+    'rights', 'seo_title', 'seo_description', 'custom_fields', 'planned_at', 'content',
 ])]
 class Article extends Model
 {
@@ -16,7 +16,7 @@ class Article extends Model
 
     protected function casts(): array
     {
-        return ['planned_at' => 'datetime', 'custom_fields' => 'array'];
+        return ['planned_at' => 'datetime', 'custom_fields' => 'array', 'content' => 'array', 'revision' => 'integer'];
     }
 
     public function terms(): BelongsToMany

@@ -5,6 +5,7 @@ namespace App\Modules\Editorial;
 use App\Modules\Tenancy\Tenant;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -68,6 +69,42 @@ class ArticleController
         return redirect()->route('editorial.articles')->with('status', 'Rascunho excluído.');
     }
 
+    public function content(Request $request, int $article): JsonResponse
+    {
+        $draft = $this->find($request, $article);
+        $input = $request->validate([
+            'content' => ['required', 'array'],
+            'revision' => ['required', 'integer', 'min:0'],
+        ]);
+        $content = (new ArticleDocument($request->getHost()))->validate($input['content']);
+
+        $revision = DB::transaction(function () use ($request, $draft, $input, $content): int {
+            $fresh = $this->articles($request)->lockForUpdate()->findOrFail($draft->id);
+            abort_if($fresh->revision !== (int) $input['revision'], 409, 'O rascunho foi alterado em outra sessão.');
+            $fresh->content = $content;
+            $fresh->revision++;
+            $fresh->save();
+
+            return $fresh->revision;
+        });
+
+        return response()->json(['revision' => $revision]);
+    }
+
+    public function preview(Request $request, int $article): \Illuminate\Http\Response
+    {
+        $draft = $this->find($request, $article);
+
+        return response()->view('editorial.preview', [
+            'article' => $draft,
+            'formatted' => $draft->content === null ? null : (new ArticlePreview)->render($draft->content),
+        ], headers: [
+            'X-Robots-Tag' => 'noindex, nofollow',
+            'Referrer-Policy' => 'no-referrer',
+            'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; img-src https:; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        ]);
+    }
+
     private function find(Request $request, int $id): Article
     {
         $article = $this->articles($request)->findOrFail($id);
@@ -94,6 +131,7 @@ class ArticleController
         $tenant = $request->attributes->get(Tenant::class);
         $selected = $article?->terms()->get(['editorial_terms.id', 'kind'])->groupBy('kind');
         $form = $article?->only($article->getFillable()) ?? [];
+        $form['revision'] = $article?->revision ?? 0;
         $form['planned_at'] = $article?->planned_at?->timezone(Article::EDITORIAL_TIMEZONE)->format('Y-m-d\TH:i');
         $form['category_id'] = $selected?->get('editorias')?->first()?->id;
         $form['location_id'] = $selected?->get('municipios')?->first()?->id;
@@ -119,6 +157,8 @@ class ArticleController
         }
 
         $data = $request->validate([
+            'content' => ['sometimes', 'array'],
+            'revision' => ['required_with:content', 'integer', 'min:0'],
             'title' => ['required', 'string', 'max:180'],
             'slug' => ['required', 'string', 'max:180', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $uniqueSlug],
             'subtitle' => ['nullable', 'string', 'max:240'],
@@ -149,14 +189,24 @@ class ArticleController
             'planned_at.date_format' => 'Informe uma data e hora válidas.',
         ]);
 
+        if (array_key_exists('content', $data)) {
+            $data['content'] = (new ArticleDocument($request->getHost()))->validate($data['content']);
+        }
+
         try {
             DB::transaction(function () use ($request, $article, $data): void {
                 $draft = $article->exists ? $this->articles($request)->lockForUpdate()->findOrFail($article->id) : $article;
+                if ($draft->exists && array_key_exists('revision', $data) && $draft->revision !== (int) $data['revision']) {
+                    throw ValidationException::withMessages(['revision' => 'O rascunho foi alterado em outra sessão. Reabra a matéria antes de salvar.']);
+                }
                 $termIds = $this->termIds($draft, $data);
-                $draft->fill(Arr::except($data, ['category_id', 'location_id', 'author_ids', 'tag_ids', 'planned_at']));
+                $draft->fill(Arr::except($data, ['category_id', 'location_id', 'author_ids', 'tag_ids', 'planned_at', 'revision']));
                 if (array_key_exists('planned_at', $data)) {
                     $draft->planned_at = $data['planned_at'] === null ? null
                         : Carbon::createFromFormat('Y-m-d\TH:i', $data['planned_at'], Article::EDITORIAL_TIMEZONE)->utc();
+                }
+                if ($draft->exists) {
+                    $draft->revision++;
                 }
                 $draft->save();
                 $draft->terms()->sync($termIds);

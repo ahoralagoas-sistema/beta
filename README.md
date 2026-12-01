@@ -61,3 +61,9 @@ Para administrar a plataforma, provisione um domínio dedicado, configure `PUBLI
 Para criar dois portais demonstrativos apenas no ambiente local, rode `php artisan db:seed --class=DemoPortalSeeder`, configure os hostnames `norte.publisher.test` e `sul.publisher.test` para o servidor local e crie contas com o comando acima. O seed não cria senhas compartilhadas.
 
 Consulte o [guia de implantação](docs/DEPLOYMENT.md) para o ambiente de testes.
+
+## Redação de rascunhos
+
+No painel, abra **Artigos** para criar ou editar um rascunho e **Classificação** para cadastrar autores, editorias, tags e municípios. O conteúdo de rascunhos já criados é salvo automaticamente quando editado. A prévia exige acesso à matéria. Salve manualmente para persistir alterações de título, metadados e classificação.
+
+O editor aceita links HTTPS, vídeos via ID do YouTube e blocos de imagem, PDF e publicidade com URLs no host do portal ou nos hosts HTTPS configurados em `PUBLISHER_MEDIA_HOSTS` (separados por vírgula). O vídeo é carregado pelo navegador na prévia. Para imagem e PDF use endereços de conteúdo autorizado. Os blocos de publicidade são manuais e identificados. Campanhas e biblioteca de uploads seguem no roadmap.

@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { Link, useForm } from '@inertiajs/vue3';
+import { Link, router, useForm } from '@inertiajs/vue3';
+import type { JSONContent } from '@tiptap/core';
+import { onMounted, onUnmounted, ref } from 'vue';
+import ArticleEditor from '../../components/ArticleEditor.vue';
 import AdminShell from '../../components/AdminShell.vue';
 
 type Term = { id: number; name: string };
 type Field = { key: string; value: string | null };
 type Draft = {
-    title: string; slug: string; subtitle: string | null; eyebrow: string | null;
+    content: JSONContent; revision: number; title: string; slug: string; subtitle: string | null; eyebrow: string | null;
     summary: string | null; body: string | null; sources: string | null;
     credits: string | null; rights: string | null; seo_title: string | null;
     seo_description: string | null; planned_at: string | null; custom_fields: Field[];
@@ -25,6 +28,14 @@ const form = useForm<Draft>({
     category_id: null, location_id: null, author_ids: [], tag_ids: [],
     ...props.initial,
     custom_fields: props.initial.custom_fields ?? [],
+    revision: props.initial.revision ?? 0,
+    content: props.initial.content ?? {
+        type: 'doc',
+        content: (props.initial.body ?? '').split(/\r?\n/).map(text => ({
+            type: 'paragraph',
+            ...(text ? { content: [{ type: 'text', text }] } : {}),
+        })),
+    },
 });
 const fields = [
     { key: 'title', label: 'Título', limit: 180 },
@@ -32,7 +43,6 @@ const fields = [
     { key: 'eyebrow', label: 'Chapéu', limit: 80 },
     { key: 'subtitle', label: 'Linha fina', limit: 240 },
     { key: 'summary', label: 'Resumo', limit: 2000, multiline: true },
-    { key: 'body', label: 'Texto do rascunho', limit: 50000, multiline: true },
     { key: 'sources', label: 'Fontes', limit: 4000, multiline: true },
     { key: 'credits', label: 'Créditos', limit: 4000, multiline: true },
     { key: 'rights', label: 'Direitos', limit: 4000, multiline: true },
@@ -42,13 +52,99 @@ const fields = [
 
 const entryUrl = () => '/admin/artigos/' + props.articleId;
 
-function submit() {
-    if (props.articleId === null) form.post('/admin/artigos');
-    else form.patch(entryUrl());
+type SaveState = 'idle' | 'waiting' | 'saving' | 'saved' | 'failed' | 'conflict';
+const saveState = ref<SaveState>('idle');
+const saving = ref(false);
+const unsaved = ref(false);
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+
+function queueSave(content: JSONContent) {
+    form.content = content;
+    unsaved.value = true;
+    if (props.articleId === null || saveState.value === 'conflict') return;
+
+    saveState.value = 'waiting';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(autosave, 1200);
 }
 
+async function autosave() {
+    if (saving.value || form.processing || !unsaved.value || saveState.value === 'conflict' || props.articleId === null) return;
+
+    const token = document.cookie.split('; ').find(cookie => cookie.startsWith('XSRF-TOKEN='))?.slice('XSRF-TOKEN='.length);
+    const content = form.content;
+    saving.value = true;
+    saveState.value = 'saving';
+    try {
+        const response = await fetch(entryUrl() + '/conteudo', {
+            method: 'PATCH',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'X-XSRF-TOKEN': token ? decodeURIComponent(token) : '',
+            },
+            body: JSON.stringify({ content, revision: form.revision }),
+        });
+        if (response.status === 409) {
+            saveState.value = 'conflict';
+            return;
+        }
+        if (!response.ok) throw new Error(String(response.status));
+
+        const result = await response.json();
+        form.revision = result.revision;
+        unsaved.value = form.content !== content;
+        saveState.value = unsaved.value ? 'waiting' : 'saved';
+        if (unsaved.value) {
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(autosave, 1200);
+        }
+    } catch {
+        saveState.value = 'failed';
+    } finally {
+        saving.value = false;
+    }
+}
+
+function submit() {
+    if (saving.value) return;
+    clearTimeout(saveTimer);
+    const callbacks: Parameters<typeof form.patch>[1] = {
+        onSuccess: page => {
+            const initial = page.props.initial as Partial<Draft> | undefined;
+            form.revision = initial?.revision ?? form.revision;
+            unsaved.value = false;
+            saveState.value = 'saved';
+        },
+    };
+    if (props.articleId === null) form.post('/admin/artigos', callbacks);
+    else form.patch(entryUrl(), callbacks);
+}
+
+function protectUnsaved(event: BeforeUnloadEvent) {
+    if (unsaved.value) event.preventDefault();
+}
+
+let removeNavigationGuard: (() => void) | undefined;
+onMounted(() => {
+    window.addEventListener('beforeunload', protectUnsaved);
+    removeNavigationGuard = router.on('before', event => {
+        if (event.detail.visit.method === 'get' && unsaved.value && !window.confirm('Há alterações de conteúdo que ainda não foram salvas. Sair desta página?')) {
+            event.preventDefault();
+        }
+    });
+});
+onUnmounted(() => {
+    clearTimeout(saveTimer);
+    window.removeEventListener('beforeunload', protectUnsaved);
+    removeNavigationGuard?.();
+});
+
 function remove() {
-    if (window.confirm('Excluir este rascunho? A exclusão é definitiva.')) form.delete(entryUrl());
+    if (window.confirm('Excluir este rascunho? A exclusão é definitiva.')) {
+        clearTimeout(saveTimer);
+        form.delete(entryUrl());
+    }
 }
 
 function proposeSlug() {
@@ -66,10 +162,22 @@ function proposeSlug() {
         <form class="mt-6 max-w-3xl space-y-7 rounded-xl border border-stone-200 bg-white p-5 sm:p-8" @submit.prevent="submit">
             <label v-for="field in fields" :key="field.key" class="grid gap-1 text-sm font-semibold">
                 {{ field.label }}
-                <textarea v-if="'multiline' in field" v-model="form[field.key]" :maxlength="field.limit" :rows="field.key === 'body' ? 10 : 3" class="rounded-lg border border-slate-400 p-2.5 font-normal" />
+                <textarea v-if="'multiline' in field" v-model="form[field.key]" :maxlength="field.limit" rows="3" class="rounded-lg border border-slate-400 p-2.5 font-normal" />
                 <input v-else v-model="form[field.key]" :maxlength="field.limit" :required="field.key === 'title' || field.key === 'slug'" class="rounded-lg border border-slate-400 p-2.5 font-normal" @blur="field.key === 'title' && proposeSlug()">
                 <span v-if="form.errors[field.key]" role="alert" class="text-red-800">{{ form.errors[field.key] }}</span>
             </label>
+            <ArticleEditor :content="form.content" :disabled="form.processing" @change="queueSave" />
+            <div v-if="articleId" class="flex flex-wrap items-center gap-3 text-sm">
+                <p role="status" class="text-slate-700">
+                    <template v-if="saveState === 'waiting'">Conteúdo aguardando salvamento…</template>
+                    <template v-else-if="saveState === 'saving'">Salvando conteúdo…</template>
+                    <template v-else-if="saveState === 'saved'">Conteúdo salvo.</template>
+                    <template v-else-if="saveState === 'failed'">O conteúdo ainda não foi salvo. Revise os blocos ou tente novamente.</template>
+                    <template v-else-if="saveState === 'conflict'">Há uma versão mais recente. Copie suas alterações e reabra o rascunho.</template>
+                </p>
+                <button v-if="saveState === 'failed'" type="button" class="font-semibold text-teal-900 underline" @click="autosave">Tentar salvar</button>
+                <a v-if="!unsaved" :href="entryUrl() + '/previa'" target="_blank" rel="noopener noreferrer" class="font-semibold text-teal-900 underline">Abrir prévia</a>
+            </div>
             <fieldset class="grid gap-4 border-t border-stone-200 pt-4 sm:grid-cols-2">
                 <legend class="pr-2 font-semibold">Classificação</legend>
                 <div class="grid gap-1 text-sm font-semibold">
@@ -124,8 +232,8 @@ function proposeSlug() {
                 <li v-for="(error, field) in form.errors" :key="field">{{ error }}</li>
             </ul>
             <div class="flex flex-wrap items-center gap-4">
-                <button :disabled="form.processing" class="rounded-lg bg-teal-800 px-4 py-2 font-semibold text-white disabled:opacity-60">Salvar rascunho</button>
-                <button v-if="articleId" type="button" :disabled="form.processing" class="text-sm font-semibold text-red-800 underline" @click="remove">Excluir rascunho</button>
+                <button :disabled="form.processing || saving || saveState === 'conflict'" class="rounded-lg bg-teal-800 px-4 py-2 font-semibold text-white disabled:opacity-60">Salvar rascunho</button>
+                <button v-if="articleId" type="button" :disabled="form.processing || saving" class="text-sm font-semibold text-red-800 underline" @click="remove">Excluir rascunho</button>
             </div>
         </form>
     </AdminShell>

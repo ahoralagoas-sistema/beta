@@ -2,6 +2,11 @@
 
 Este arquivo registra alterações efetivamente realizadas. Adotar versionamento semântico para releases futuras. A seção Não lançado não representa uma versão operacional.
 
+## [Não lançado] — F2.2 — 2026-11-30
+
+- Editor TipTap com textos, listas, citações, tabelas, links, mídia, publicidade manual, documentos PDF e boxes. Validação de blocos, hosts de mídia e URLs no backend.
+- Autosave com detecção de conflitos e prévia HTML privada sem indexação, com testes de autorização e sanitização.
+
 ## [Não lançado] — F2.1 — 2026-11-30
 
 - Cadastro de rascunhos e das quatro classificações editoriais via painel. Campos de texto, metadados, SEO, data prevista e atributos personalizados persistidos.

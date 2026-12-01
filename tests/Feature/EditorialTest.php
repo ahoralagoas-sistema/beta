@@ -59,6 +59,56 @@ class EditorialTest extends TestCase
         $this->assertDatabaseMissing('articles', ['id' => $articleId]);
     }
 
+    public function test_autosave_validates_blocks_and_prevents_stale_overwrites(): void
+    {
+        $tenant = $this->signIn(self::NORTH, 'gestor');
+        $this->post(self::NORTH.'/admin/artigos', ['title' => 'Prévia editorial', 'slug' => 'previa-editorial'])->assertRedirect();
+        $id = DB::table('articles')->where('tenant_id', $tenant)->value('id');
+        $url = self::NORTH."/admin/artigos/{$id}";
+        $text = ['type' => 'text', 'text' => '<img src=x onerror=alert(1)>'];
+        $content = ['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [$text]]]];
+        $invalid = $content;
+        $invalid['content'][0]['content'][0]['marks'] = [['type' => 'link', 'attrs' => ['href' => 'javascript:void(0)']]];
+        $this->patchJson($url.'/conteudo', ['content' => $invalid, 'revision' => 0])->assertUnprocessable();
+        $this->patchJson($url.'/conteudo', ['content' => $content, 'revision' => 0])->assertOk()->assertJson(['revision' => 1]);
+        $this->patchJson($url.'/conteudo', ['content' => $content, 'revision' => 0])->assertConflict();
+        $this->get($url.'/previa')->assertOk()->assertSeeText('<img src=x onerror=alert(1)>')->assertDontSee('<img src=x', false);
+        $this->signIn(self::SOUTH, 'gestor');
+        $this->get(self::SOUTH."/admin/artigos/{$id}/previa")->assertNotFound();
+    }
+
+    public function test_preview_renders_only_sanitized_media_and_advertising(): void
+    {
+        $tenant = $this->signIn(self::NORTH, 'gestor');
+        config(['publisher.media_hosts' => 'media.example.test']);
+        $this->post(self::NORTH.'/admin/artigos', ['title' => 'Mídia editorial', 'slug' => 'midia-editorial'])->assertRedirect();
+        $id = DB::table('articles')->where('tenant_id', $tenant)->value('id');
+        $url = self::NORTH."/admin/artigos/{$id}";
+        $document = [
+            'type' => 'doc',
+            'content' => [
+                ['type' => 'publisherBlock', 'attrs' => ['kind' => 'image', 'url' => 'https://unlisted.example.test/imagem.png', 'caption' => 'Retrato editorial']],
+                ['type' => 'publisherBlock', 'attrs' => ['kind' => 'video', 'url' => 'M7lc1UVf-VE', 'caption' => 'Vídeo da matéria']],
+                ['type' => 'publisherBlock', 'attrs' => ['kind' => 'pdf', 'url' => 'https://media.example.test/arquivo.pdf']],
+                ['type' => 'publisherBlock', 'attrs' => ['kind' => 'sponsor', 'url' => 'https://media.example.test/anuncio', 'caption' => 'Conteúdo patrocinado']],
+                ['type' => 'publisherBlock', 'attrs' => ['kind' => 'box', 'caption' => 'Informação complementar']],
+            ],
+        ];
+
+        $this->patchJson($url.'/conteudo', ['content' => $document, 'revision' => 0])->assertUnprocessable();
+        $document['content'][0]['attrs']['url'] = 'https://media.example.test/imagem.png';
+        $this->patchJson($url.'/conteudo', ['content' => $document, 'revision' => 0])->assertOk();
+
+        $this->get($url.'/previa')
+            ->assertOk()
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+            ->assertSee('https://www.youtube-nocookie.com/embed/M7lc1UVf-VE')
+            ->assertSee('https://media.example.test/arquivo.pdf')
+            ->assertSee('https://media.example.test/imagem.png')
+            ->assertSeeText('Informação complementar')
+            ->assertSeeText('Publicidade');
+    }
+
     private function signIn(string $url, string $role): int
     {
         $host = parse_url($url, PHP_URL_HOST);
