@@ -45,3 +45,7 @@ A suíte PHP usa SQLite em memória. Gere a chave local antes dos testes. Os tes
 - [Estado verificado](STATUS.md)
 - [Histórico](CHANGELOG.md)
 - [Segurança](SECURITY.md)
+
+## Provisionar um portal
+
+Use `php artisan publisher:tenant-create "Nome do portal" portal.example.test` com o hostname que receberá o tráfego do portal. A resolução usa o host HTTP e exige o cadastro ativo. Os requisitos de banco estão em [docs/DATABASE.md](docs/DATABASE.md).

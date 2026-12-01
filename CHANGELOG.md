@@ -2,6 +2,11 @@
 
 Este arquivo registra alterações efetivamente realizadas. Adotar versionamento semântico para releases futuras. A seção Não lançado não representa uma versão operacional.
 
+## [Não lançado] — F1.2 — 2026-11-30
+
+- Provisionamento transacional de portais por CLI, resolução de tenant por domínio e verificação de permissões por vínculo.
+- Restrições no banco e testes de normalização, domínio inválido, portal inativo e papel de outro tenant.
+
 ## [Não lançado] — F1.1 — 2026-11-30
 
 ### Adicionado

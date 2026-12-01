@@ -1,7 +1,7 @@
 # Status do projeto — Publisher
 
 Data de referência: 30/11/2026 (America/Maceio).
-Estado: **F1.1 concluída localmente**.
+Estado: **F1.1 e F1.2 concluídas localmente**.
 Repositório de destino: https://github.com/ahoralagoas-sistema/beta
 
 ## Concluído
@@ -11,14 +11,16 @@ Repositório de destino: https://github.com/ahoralagoas-sistema/beta
 - Configuração local SQLite e migrations padrão para usuários, recuperação de senha, sessões, cache e filas. A existência das tabelas de identidade do Laravel não habilita login nem recuperação por si só.
 - `.env.example`, `.gitignore`, instruções de instalação, política de segurança e ADR da fundação.
 
+- Migrations de tenants, domínios, papéis, permissões e vínculos. Resolução por domínio e verificação de permissões por portal, com provisionamento via CLI.
+
 ## Verificação
 
 | Verificação | Resultado |
 |---|---|
 | `composer install`, `npm ci` | Executados em uma cópia limpa a partir dos lockfiles |
 | `composer validate --strict`, `composer check-platform-reqs` | Aprovados |
-| `php artisan migrate --no-interaction` | Três migrations aplicadas em SQLite novo |
-| `composer test` | 4 testes e 21 asserções aprovados. Cobertura da página Inertia, rota de saúde, infraestrutura de banco e resposta 404 |
+| `php artisan migrate --no-interaction` | Migrations de infraestrutura aplicadas em SQLite novo; migrations de tenancy verificadas na suíte |
+| `composer test` | 7 testes e 36 asserções aprovados. Cobertura da página Inertia, rota de saúde, infraestrutura de banco, resposta 404, provisionamento e isolamento de portais |
 | `vendor/bin/pint --test` | Aprovado |
 | `npm run typecheck`, `npm run build` | Aprovados |
 | `composer audit`, `npm audit` | Zero avisos de segurança reportados na execução |
@@ -28,8 +30,7 @@ A verificação usou PHP 8.4.28, Node.js 24.22.3 e npm 11.19.1. O Composer resol
 
 ## Pendências
 
-- **Próxima etapa, F1.2:** criar tenants, domínios, vínculos, papéis e permissões. Implementar e testar resolução segura do portal, incluindo isolamento por domínio e ID.
 - **F1.3–F1.5:** autenticação, recuperação de senha, policies, auditoria, 2FA, administração, superadmin e seed demonstrativo explícito.
 - **Fases 2–8:** CMS editorial, portal público e SEO, IA e automação, monetização, audiência e distribuição, módulos SaaS e preparação para produção. Cada item segue aberto no [ROADMAP.md](ROADMAP.md).
 
-O remoto estava vazio na inspeção. A implementação ficou no checkout local, sem push ou implantação.
+O ambiente de testes na Hostinger depende da conexão com a conta e da verificação do destino antes de receber tráfego.
