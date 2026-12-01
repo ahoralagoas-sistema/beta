@@ -14,7 +14,9 @@ use App\Modules\Identity\PortalPasswordController;
 use App\Modules\Media\MediaController;
 use App\Modules\Publishing\HomeAdminController;
 use App\Modules\Publishing\PortalController;
+use App\Modules\Publishing\PortalFeedController;
 use App\Modules\Publishing\PortalNavigation;
+use App\Modules\Publishing\PortalRedirectController;
 use App\Modules\Publishing\RequirePublicPortal;
 use App\Modules\Publishing\SiteAdminController;
 use App\Modules\Tenancy\ResolveTenant;
@@ -38,7 +40,16 @@ Route::get('/', function (Request $request, PortalController $portal) {
     ]);
 })->name('home');
 
+Route::get('/robots.txt', [PortalFeedController::class, 'robots']);
+
 Route::middleware([RequirePublicPortal::class, ResolveTenant::class])->group(function (): void {
+    Route::get('/sitemap.xml', [PortalFeedController::class, 'index']);
+    Route::get('/sitemaps/site.xml', [PortalFeedController::class, 'site']);
+    Route::get('/sitemaps/artigos-{page}.xml', [PortalFeedController::class, 'articles'])->where('page', '[1-9][0-9]{0,4}');
+    Route::get('/sitemap-noticias.xml', [PortalFeedController::class, 'news']);
+    Route::get('/sitemap-imagens.xml', [PortalFeedController::class, 'images']);
+    Route::get('/sitemaps/imagens-{page}.xml', [PortalFeedController::class, 'images'])->where('page', '[1-9][0-9]{0,4}');
+    Route::get('/rss.xml', [PortalFeedController::class, 'rss']);
     Route::get('/noticias', [PortalController::class, 'news']);
     Route::get('/noticias/{slug}', [PortalController::class, 'article']);
     Route::get('/{kind}/{slug}', [PortalController::class, 'taxonomy'])->whereIn('kind', array_keys(PortalNavigation::GROUPS));
@@ -85,6 +96,10 @@ Route::prefix('admin')->middleware([ResolveTenant::class, EnsureTenantIdentity::
         Route::get('/home/noticias', [HomeAdminController::class, 'options'])->middleware('throttle:60,1');
         Route::get('/home/{version}/previa', [HomeAdminController::class, 'preview'])->whereNumber('version');
         Route::post('/home/{version}/ativar', [HomeAdminController::class, 'activate'])->whereNumber('version');
+        Route::get('/redirecionamentos', [PortalRedirectController::class, 'index']);
+        Route::post('/redirecionamentos', [PortalRedirectController::class, 'save']);
+        Route::patch('/redirecionamentos/{item}', [PortalRedirectController::class, 'save'])->whereNumber('item');
+        Route::delete('/redirecionamentos/{item}', [PortalRedirectController::class, 'destroy'])->whereNumber('item');
         Route::get('/site', [SiteAdminController::class, 'index']);
         Route::post('/site/paginas', [SiteAdminController::class, 'savePage']);
         Route::patch('/site/paginas/{page}', [SiteAdminController::class, 'savePage'])->whereNumber('page');

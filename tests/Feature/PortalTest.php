@@ -84,6 +84,30 @@ class PortalTest extends TestCase
         $this->assertSame(1, substr_count($body->getContent(), 'Notícia fixada'));
     }
 
+    public function test_indexing_metadata_feeds_and_redirects_only_reference_public_content(): void
+    {
+        config(['publisher.public_portal' => true, 'publisher.allow_indexing' => true]);
+        $host = 'http://norte.example.test';
+        $tenant = $this->portal('norte.example.test', 'Portal Norte');
+        $this->article($tenant, 'Cultura & lazer', 'cultura', 'published');
+        $this->article($tenant, 'Rascunho não publicado', 'privado', 'draft');
+        $user = User::factory()->create();
+        $this->artisan('publisher:member-create', ['host' => 'norte.example.test', 'email' => $user->email, 'role' => 'gestor'])->assertSuccessful();
+        $this->actingAs($user)->withSession([EnsureTenantIdentity::SESSION_TENANT => $tenant])->withoutVite();
+        $this->postJson($host.'/admin/redirecionamentos', ['source' => '/antiga', 'destination' => '//example.test', 'code' => 301])->assertUnprocessable();
+        $this->post($host.'/admin/redirecionamentos', ['source' => '/antiga', 'destination' => '/noticias/cultura', 'code' => 301])->assertRedirect();
+        $this->get($host.'/antiga')->assertStatus(301)->assertRedirect('/noticias/cultura');
+        $this->get($host.'/nao-encontrada')->assertNotFound()->assertSeeText('Página não encontrada');
+        $this->get($host.'/noticias/cultura')->assertSee('<link rel="canonical" href="https://norte.example.test/noticias/cultura">', false)->assertSee('NewsArticle');
+        $this->get($host.'/robots.txt')->assertSee('Sitemap: https://norte.example.test/sitemap.xml');
+        foreach (['/sitemap.xml', '/sitemaps/artigos-1.xml', '/sitemap-noticias.xml', '/rss.xml'] as $path) {
+            $response = $this->get($host.$path)->assertOk()->assertDontSee('/noticias/privado');
+            $xml = simplexml_load_string($response->getContent());
+            $this->assertNotFalse($xml);
+        }
+        $this->get($host.'/rss.xml')->assertSee('Cultura &amp; lazer', false);
+    }
+
     private function portal(string $host, string $name): int
     {
         $this->artisan('publisher:tenant-create', ['name' => $name, 'host' => $host])->assertSuccessful();

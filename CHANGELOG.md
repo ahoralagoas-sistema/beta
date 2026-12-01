@@ -2,6 +2,11 @@
 
 Este arquivo registra alterações efetivamente realizadas. Adotar versionamento semântico para releases futuras. A seção Não lançado não representa uma versão operacional.
 
+## [Não lançado] — F3.3 — 2026-11-30
+
+- Canonical, Open Graph, JSON-LD, breadcrumbs, RSS e sitemaps geral, de notícias e de imagens.
+- Robots por configuração de ambiente, redirecionamentos internos 301/302 por portal e 404 com navegação de leitura.
+
 ## [Não lançado] — F3.2 — 2026-11-30
 
 - Gestão da home com blocos de notícias recentes, editorias e itens fixados. Reordenação, versões, ativação atômica, prévia, agendamento e deduplicação entre seções.

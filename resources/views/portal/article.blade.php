@@ -2,6 +2,7 @@
 
 @section('body')
 <article class="article">
+    @include('portal.breadcrumbs')
     <header class="article-header">
         @if($article->eyebrow)<p class="eyebrow">{{ $article->eyebrow }}</p>@endif
         <h1>{{ $article->title }}</h1>

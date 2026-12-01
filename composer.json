@@ -11,6 +11,7 @@
     "require": {
         "php": "^8.3",
         "ext-gd": "*",
+        "ext-xmlwriter": "*",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/fortify": "^1.0",
         "laravel/framework": "^13.17",

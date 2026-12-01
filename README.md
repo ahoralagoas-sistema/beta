@@ -76,6 +76,8 @@ Em **Mídia**, envie JPEG, PNG ou WebP, preencha crédito, licença e texto alte
 
 ## Portal de leitura
 
-Cadastre o nome do veículo, como **A Hora Alagoas**, e escolha o tema em **Configurações**. Em **Portal**, gerencie páginas institucionais e o menu. O portal Blade exibe notícias publicadas, busca, autorias, editorias e municípios do domínio atual. Ative `PUBLISHER_PUBLIC_PORTAL=true` no ambiente de testes para habilitar leitura. As páginas de leitura usam noindex nesta etapa.
+Cadastre o nome do veículo, como **A Hora Alagoas**, e escolha o tema em **Configurações**. Em **Portal**, gerencie páginas institucionais e o menu. O portal Blade exibe notícias publicadas, busca, autorias, editorias e municípios do domínio atual. Ative `PUBLISHER_PUBLIC_PORTAL=true` no ambiente de testes para habilitar leitura. As páginas de leitura usam noindex por padrão.
 
 Em **Home**, combine notícias recentes, blocos por editoria e notícias fixadas. Reordene por arraste ou pelos botões de posição, salve uma versão, confira a prévia e ative imediatamente ou agende no horário de Maceió. A home omite notícias indisponíveis e evita repetir itens entre blocos.
+
+O portal oferece `/robots.txt`, `/sitemap.xml`, `/sitemap-noticias.xml`, `/sitemap-imagens.xml` e `/rss.xml`. Os metadados usam o primeiro domínio cadastrado como canonical. Em **Portal → Gerenciar redirecionamentos**, cadastre caminhos antigos para destinos públicos internos. Mantenha `PUBLISHER_ALLOW_INDEXING=false` em testes.

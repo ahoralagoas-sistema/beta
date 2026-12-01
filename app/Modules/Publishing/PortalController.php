@@ -16,28 +16,28 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PortalController
 {
-    public function __construct(private readonly PortalNavigation $navigation, private readonly PortalArticles $articles) {}
+    public function __construct(private readonly PortalNavigation $navigation, private readonly PortalArticles $articles, private readonly PortalSeo $seo) {}
 
     public function home(Tenant $tenant, ?HomeLayout $layout = null, bool $preview = false): View
     {
         $layout ??= $tenant->home_layout_id === null ? null : HomeLayout::forPortal($tenant)->find($tenant->home_layout_id);
         $blocks = $layout === null ? [] : $this->articles->sections($tenant, $layout);
         if ($blocks === []) {
-            return view('portal.listing', $this->layout($tenant) + [
+            return view('portal.listing', $this->layout($tenant, '/', 'Últimas notícias', $preview) + [
                 'title' => 'Últimas notícias',
                 'items' => $this->listing($this->articles->published($tenant)),
                 'lead' => true, 'preview' => $preview,
             ]);
         }
 
-        return view('portal.home', $this->layout($tenant) + ['title' => 'Início', 'blocks' => $blocks, 'preview' => $preview]);
+        return view('portal.home', $this->layout($tenant, '/', 'Início', $preview) + ['title' => 'Início', 'blocks' => $blocks, 'preview' => $preview]);
     }
 
     public function news(Request $request): View
     {
         $tenant = $request->attributes->get(Tenant::class);
 
-        return view('portal.listing', $this->layout($tenant) + [
+        return view('portal.listing', $this->layout($tenant, '/noticias', 'Últimas notícias') + [
             'title' => 'Últimas notícias', 'items' => $this->listing($this->articles->published($tenant)), 'lead' => true,
         ]);
     }
@@ -54,7 +54,18 @@ class PortalController
             ->where(['tenant_id' => $tenant->id, 'article_id' => $article->id, 'event' => 'corrected'])
             ->orderByDesc('id')->limit(15)->get(['note', 'created_at']);
 
-        return view('portal.article', $this->layout($tenant) + compact('article', 'content', 'metadata', 'corrections') + [
+        $breadcrumbs = [['label' => 'Início', 'path' => '/']];
+        $category = $metadata->get('editorias')?->first();
+        if ($category !== null) {
+            $breadcrumbs[] = ['label' => $category->name, 'path' => '/editorias/'.$category->slug];
+        }
+        $breadcrumbs[] = ['label' => $article->title, 'path' => '/noticias/'.$article->slug];
+        $cover = DB::table('article_media')->where(['tenant_id' => $tenant->id, 'article_id' => $article->id])
+            ->orderBy('media_id')->value('media_id');
+        $layout = $this->layout($tenant, '/noticias/'.$article->slug, $article->title);
+        $layout['seo'] = $this->seo->article($tenant, $article, $metadata->get('autores')?->all() ?? [], $cover, $breadcrumbs);
+
+        return view('portal.article', $layout + compact('article', 'content', 'metadata', 'corrections', 'breadcrumbs') + [
             'title' => $article->title,
         ]);
     }
@@ -66,7 +77,7 @@ class PortalController
         $articles = $this->articles->published($tenant)->whereIn('articles.id', DB::table('article_terms')
             ->where(['tenant_id' => $tenant->id, 'editorial_term_id' => $term->id])->select('article_id'));
 
-        return view('portal.listing', $this->layout($tenant) + [
+        return view('portal.listing', $this->layout($tenant, '/'.$kind.'/'.$slug, $term->name) + [
             'title' => $term->name, 'items' => $this->listing($articles), 'lead' => false,
             'section' => PortalNavigation::GROUPS[$kind]['name'],
         ]);
@@ -85,7 +96,7 @@ class PortalController
                 ->orWhereRaw("summary LIKE ? ESCAPE '!'", [$search]);
         });
 
-        return view('portal.listing', $this->layout($tenant) + [
+        return view('portal.listing', $this->layout($tenant, '/busca', 'Busca', true) + [
             'title' => $q === '' ? 'Busca' : 'Busca por “'.$q.'”',
             'items' => $q === '' ? null : $this->listing($articles)->appends(['q' => $q]),
             'lead' => false, 'q' => $q,
@@ -98,7 +109,7 @@ class PortalController
         $page = DB::table('pages')->where(['tenant_id' => $tenant->id, 'slug' => $slug, 'published' => true])->first();
         abort_if($page === null, 404);
 
-        return view('portal.page', $this->layout($tenant) + ['title' => $page->title, 'body' => $page->body]);
+        return view('portal.page', $this->layout($tenant, '/paginas/'.$page->slug, $page->title) + ['title' => $page->title, 'body' => $page->body]);
     }
 
     public function media(Request $request, int $asset, string $size, string $format): BinaryFileResponse
@@ -123,8 +134,17 @@ class PortalController
         return $this->articles->cards($articles)->paginate(15);
     }
 
-    private function layout(Tenant $tenant): array
+    private function layout(Tenant $tenant, string $path, string $title, bool $noIndex = false): array
     {
-        return ['tenant' => $tenant, 'menu' => $this->navigation->links($tenant)];
+        $page = filter_var(request()->query('page'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 2]]);
+        if ($page !== false && ! $noIndex && ! str_starts_with($path, '/noticias/') && ! str_starts_with($path, '/paginas/')) {
+            $path .= '?page='.$page;
+        }
+
+        return [
+            'tenant' => $tenant,
+            'menu' => $this->navigation->links($tenant),
+            'seo' => $this->seo->listing($tenant, $path, $title, $noIndex),
+        ];
     }
 }

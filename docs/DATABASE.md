@@ -28,3 +28,5 @@ O documento TipTap é gravado em `articles.content` após validação da árvore
 `pages` guarda páginas institucionais com slug e visibilidade por tenant. A configuração de tema e menu fica em `tenants`; destinos de menu são resolvidos dentro do próprio portal e páginas em rascunho são omitidas.
 
 `home_layout_versions` guarda versões imutáveis dos blocos e o agendamento. `tenants.home_layout_id` aponta para a versão ativa; a leitura exige que a versão pertença ao próprio tenant. O agendador e a ativação manual serializam a troca pela linha do portal.
+
+`redirects` guarda origens únicas e destinos públicos internos por portal. O fallback usa redirecionamentos apenas para URLs que responderiam com 404.

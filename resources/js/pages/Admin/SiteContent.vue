@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useForm } from '@inertiajs/vue3';
+import { Link, useForm } from '@inertiajs/vue3';
 import AdminShell from '../../components/AdminShell.vue';
 import InstitutionalPageForm, { type PageRecord } from '../../components/InstitutionalPageForm.vue';
 import PaginationLinks from '../../components/PaginationLinks.vue';
@@ -23,6 +23,7 @@ function move(index: number, step: number) {
 <template>
     <AdminShell :portal="portal" can-manage>
         <h1 class="text-3xl font-bold text-slate-950">Conteúdo do portal</h1>
+        <Link href="/admin/redirecionamentos" class="mt-3 inline-block text-sm font-semibold text-teal-900 underline">Gerenciar redirecionamentos</Link>
         <p v-if="!enabled" class="mt-4 text-sm text-slate-700">A abertura do portal está desativada neste ambiente.</p>
         <p v-if="status" role="status" class="mt-4 text-teal-900">{{ status }}</p>
         <div class="mt-6 grid gap-6 lg:grid-cols-2">

@@ -1,10 +1,12 @@
 <?php
 
+use App\Modules\Publishing\PortalFailure;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Inertia\Middleware as InertiaMiddleware;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -18,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trimStrings(except: ['content.*.text', 'content.*.attrs.caption']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(fn (NotFoundHttpException $error, Request $request) => app(PortalFailure::class)->notFound($request));
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

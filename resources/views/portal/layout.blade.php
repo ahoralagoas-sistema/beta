@@ -3,8 +3,25 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="noindex, nofollow">
-    <title>{{ $title }} | {{ $tenant->name }}</title>
+    <meta name="robots" content="{{ $seo['indexable'] ? 'index, follow' : 'noindex, nofollow' }}">
+    <title>{{ $seo['seoTitle'] }} | {{ $tenant->name }}</title>
+    <link rel="canonical" href="{{ $seo['canonical'] }}">
+    <link rel="alternate" type="application/rss+xml" title="{{ $tenant->name }}" href="/rss.xml">
+    <meta property="og:title" content="{{ $seo['seoTitle'] }}">
+    <meta property="og:type" content="{{ $seo['kind'] }}">
+    <meta property="og:url" content="{{ $seo['canonical'] }}">
+    <meta property="og:site_name" content="{{ $tenant->name }}">
+    <meta property="og:locale" content="pt_BR">
+    @if($seo['description'])
+        <meta name="description" content="{{ $seo['description'] }}">
+        <meta property="og:description" content="{{ $seo['description'] }}">
+    @endif
+    @if(!empty($seo['image']))
+        <meta property="og:image" content="{{ $seo['image'] }}">
+    @endif
+    @if(!empty($seo['schema']))
+        <script type="application/ld+json">{!! json_encode($seo['schema'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) !!}</script>
+    @endif
     @vite('resources/css/portal.css')
 </head>
 <body>
