@@ -49,3 +49,15 @@ A suíte PHP usa SQLite em memória. Gere a chave local antes dos testes. Os tes
 ## Provisionar um portal
 
 Use `php artisan publisher:tenant-create "Nome do portal" portal.example.test` com o hostname que receberá o tráfego do portal. A resolução usa o host HTTP e exige o cadastro ativo. Os requisitos de banco estão em [docs/DATABASE.md](docs/DATABASE.md).
+
+## Acesso à administração
+
+Após provisionar o portal, crie a primeira conta com `php artisan publisher:member-create portal.example.test editor@example.test gestor`. Para conta nova, o comando pede nome e senha pelo terminal. Um e-mail já cadastrado preserva a senha. Use o papel `membro` para acessar o painel e a segurança da própria conta, ou `gestor` para também editar as configurações do portal.
+
+Entre pelo endereço do portal em `/admin/login`. A verificação em duas etapas é gerenciada em `/admin/seguranca`. A recuperação de senha fica disponível com `PUBLISHER_PASSWORD_RESET=true` e transporte de e-mail ativo. Use cookies restritos ao host.
+
+Para administrar a plataforma, provisione um domínio dedicado, configure `PUBLISHER_PLATFORM_HOST` e conceda o acesso via `publisher:member-create ... --platform-admin`. O acesso exige entrar nesse domínio e concluir o segundo fator na sessão. O papel de gestor do portal não concede acesso à plataforma.
+
+Para criar dois portais demonstrativos apenas no ambiente local, rode `php artisan db:seed --class=DemoPortalSeeder`, configure os hostnames `norte.publisher.test` e `sul.publisher.test` para o servidor local e crie contas com o comando acima. O seed não cria senhas compartilhadas.
+
+Consulte o [guia de implantação](docs/DEPLOYMENT.md) para o ambiente de testes.

@@ -1,8 +1,65 @@
 <?php
 
+use App\Modules\Administration\PlatformController;
+use App\Modules\Administration\PortalAdminController;
+use App\Modules\Identity\EnsureTenantIdentity;
+use App\Modules\Identity\PortalPasswordController;
+use App\Modules\Tenancy\ResolveTenant;
+use App\Modules\Tenancy\Tenant;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', fn () => Inertia::render('Home', [
-    'name' => config('app.name'),
-]))->name('home');
+Route::get('/', function (Request $request) {
+    $tenant = Tenant::forHost($request->getHost());
+
+    return Inertia::render('Home', [
+        'name' => $tenant?->name ?? config('app.name'),
+        'tagline' => $tenant?->tagline,
+        'portalAvailable' => $tenant !== null,
+    ]);
+})->name('home');
+
+Route::prefix('admin')->middleware([ResolveTenant::class, EnsureTenantIdentity::class, 'auth.session'])->group(function (): void {
+    Route::middleware('guest')->group(function (): void {
+        Route::get('/forgot-password', function (Request $request) {
+            abort_unless(config('publisher.password_reset'), 404);
+
+            return Inertia::render('Auth/Form', [
+                'mode' => 'forgot',
+                'portal' => $request->attributes->get(Tenant::class)->name,
+                'status' => $request->session()->get('status'),
+            ]);
+        })->name('password.request');
+        Route::get('/reset-password/{token}', function (Request $request, string $token) {
+            abort_unless(config('publisher.password_reset'), 404);
+
+            return Inertia::render('Auth/Form', [
+                'mode' => 'reset',
+                'portal' => $request->attributes->get(Tenant::class)->name,
+                'email' => is_string($request->query('email')) ? $request->query('email') : '',
+                'token' => $token,
+            ])->toResponse($request)->header('Referrer-Policy', 'no-referrer');
+        })->name('password.reset');
+        Route::post('/forgot-password', [PortalPasswordController::class, 'send'])->middleware('throttle:5,1')->name('password.email');
+        Route::post('/reset-password', [PortalPasswordController::class, 'reset'])->middleware('throttle:10,1')->name('password.update');
+    });
+
+    Route::middleware('auth')->group(function (): void {
+        Route::get('/', [PortalAdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('/configuracoes', [PortalAdminController::class, 'settings'])->name('admin.settings');
+        Route::patch('/configuracoes', [PortalAdminController::class, 'update']);
+        Route::get('/plataforma', [PlatformController::class, 'index'])->name('admin.platform');
+        Route::patch('/plataforma/{portal}', [PlatformController::class, 'update'])->whereNumber('portal');
+
+        Route::get('/seguranca', fn (Request $request) => Inertia::render('Admin/Security', [
+            'portal' => $request->attributes->get(Tenant::class)->name,
+            'canManage' => Gate::allows('update', $request->attributes->get(Tenant::class)),
+            'canManagePlatform' => Gate::allows('manage-platform'),
+            'enabled' => $request->user()->hasEnabledTwoFactorAuthentication(),
+            'pending' => (bool) $request->user()->two_factor_secret && ! $request->user()->hasEnabledTwoFactorAuthentication(),
+            'confirmedPassword' => now()->timestamp - (int) $request->session()->get('auth.password_confirmed_at', 0) < config('auth.password_timeout'),
+        ]))->name('admin.security');
+    });
+});

@@ -1,6 +1,6 @@
 # Arquitetura — Publisher
 
-Estado: base técnica e isolamento inicial F1.1–F1.2 implementados. Os demais módulos seguem o roadmap.
+Estado: fundação F1.1–F1.5 implementada. Os demais módulos seguem o roadmap.
 
 ## Objetivos e decisões
 CMS editorial independente, modular, econômico, com portal SSR, administração SPA via Inertia e futuro SaaS multiportal. Adotar monólito modular antes de considerar microsserviços. Não utilizar WordPress como dependência.

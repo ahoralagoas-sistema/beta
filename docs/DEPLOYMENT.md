@@ -1,0 +1,14 @@
+# Ambiente de testes na Hostinger
+
+Use um site novo ou subdomínio isolado com PHP 8.3+, Composer 2, PDO MySQL, HTTPS e banco separado. Para um site existente, confira o conteúdo, o backup e a raiz web antes de trocar o deploy. Proteja o ambiente de teste no servidor e use dados de teste.
+
+## Preparar o release
+
+1. Identifique o commit no GitHub. Em uma cópia limpa, execute `composer install`, `composer test`, `npm ci`, `npm run typecheck` e `npm run build`.
+2. No servidor, clone ou copie o release para um diretório privado. Inclua `public/build` compilado e copie apenas os artefatos públicos ao configurar a raiz web. A raiz HTTP deve apontar para a pasta `public/` do release. Se o plano restringir a raiz a `public_html`, mantenha a aplicação em diretório separado e revise o ponto de entrada antes de apontar tráfego para ele.
+3. Execute `composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction` com o PHP selecionado para o site. Garanta escrita em `storage/` e `bootstrap/cache/`.
+4. Configure `.env` no diretório privado, com `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` no endereço HTTPS, `SESSION_SECURE_COOKIE=true`, `SESSION_DOMAIN=null` e a conexão do banco de teste. Na primeira instalação, gere `APP_KEY` com `php artisan key:generate`. Preserve a chave nos próximos releases.
+5. Após confirmar o banco de destino, execute `php artisan migrate --force`. Provisione o domínio e a primeira conta conforme o [README](../README.md). Mantenha `PUBLISHER_PASSWORD_RESET=false` até configurar e testar a entrega SMTP. Mantenha o domínio de administração da plataforma vazio até provisionar um host dedicado.
+6. Rode `php artisan config:cache` e `php artisan view:cache`. Valide HTTPS, `/up`, assets compilados, login, logout, sessão, banco e o bloqueio de rotas em host desconhecido. Mantenha o release anterior para voltar o código em caso de falha.
+
+Alterações posteriores de banco exigem backup verificado e revisão das migrations. Credenciais e arquivos de ambiente ficam no servidor. A mera sincronização do Git para a raiz do site não executa Composer, migrations ou build dos assets.

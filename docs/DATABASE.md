@@ -12,3 +12,5 @@ erDiagram
 ```
 
 Cada domínio é único. Cada par de usuário e tenant tem um vínculo. A FK `memberships(tenant_id, role_id)` referencia `roles(tenant_id, id)`. As migrations do Laravel também mantêm sessões, cache, filas e tokens de recuperação.
+
+`audit_logs` registra eventos de identidade e mudanças administrativas com IDs de referência e timestamp UTC. `platform_admins` concede acesso à administração da plataforma de forma independente dos papéis por tenant. A configuração básica de nome e descrição fica em `tenants`.

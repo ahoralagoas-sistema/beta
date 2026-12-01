@@ -2,6 +2,12 @@
 
 Este arquivo registra alterações efetivamente realizadas. Adotar versionamento semântico para releases futuras. A seção Não lançado não representa uma versão operacional.
 
+## [Não lançado] — F1.3–F1.5 — 2026-11-30
+
+- Identidade por portal com sessão vinculada ao tenant, rate limiting, recuperação de senha, 2FA e auditoria.
+- Painel Vue, configuração do portal, administração segregada da plataforma e provisionamento de contas por CLI.
+- Seed local de portais demonstrativos, testes de integração em SQLite e MariaDB e guia de implantação de teste.
+
 ## [Não lançado] — F1.2 — 2026-11-30
 
 - Provisionamento transacional de portais por CLI, resolução de tenant por domínio e verificação de permissões por vínculo.

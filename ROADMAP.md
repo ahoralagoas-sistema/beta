@@ -5,9 +5,9 @@ As fases são sequenciais por dependência, não promessas de prazo. Marcar [x] 
 ## Fase 1 — Fundação (P0)
 - [x] F1.1 Inicializar Laravel, manifests, lockfiles, Vue/Inertia/Tailwind, configuração local, README, SECURITY e .env.example.
 - [x] F1.2 Migrations de tenants, domains, users, memberships, papéis e permissões; resolução segura do tenant.
-- [ ] F1.3 Login, logout, recuperação de senha, policies, sessão, rate limit e auditoria; 2FA.
-- [ ] F1.4 Admin responsivo pt-BR, menu, dashboard com métricas reais ou estados vazios, configurações do portal e superadmin.
-- [ ] F1.5 Seed de desenvolvimento explicitamente demonstrativo; testes de autenticação, isolamento, permissões e migrations.
+- [x] F1.3 Login, logout, recuperação de senha, policies, sessão, rate limit e auditoria; 2FA.
+- [x] F1.4 Admin responsivo pt-BR, menu, dashboard com métricas reais ou estados vazios, configurações do portal e superadmin.
+- [x] F1.5 Seed de desenvolvimento explicitamente demonstrativo; testes de autenticação, isolamento, permissões e migrations.
 Aceite: instalação reproduzível, dois tenants isolados, usuário sem permissão impedido pelo backend, testes executados. Depende apenas do ambiente e dependências.
 
 ## Fase 2 — CMS editorial (P0; depende F1)
