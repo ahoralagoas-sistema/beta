@@ -7,7 +7,7 @@
     @if($items === null)
         <p>Informe o que você quer encontrar.</p>
     @elseif($items->isEmpty())
-        <p class="message">{{ isset($q) ? 'Nenhuma notícia corresponde à busca.' : 'Nenhuma notícia publicada.' }}</p>
+        <p class="message">{{ $emptyMessage ?? (isset($q) ? 'Nenhuma notícia corresponde à busca.' : 'Nenhuma notícia publicada.') }}</p>
     @else
         @include('portal.cards', ['firstPage' => $items->onFirstPage()])
         @if($items->hasPages())

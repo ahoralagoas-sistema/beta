@@ -6,14 +6,14 @@ import PaginationLinks from '../../components/PaginationLinks.vue';
 
 const props = defineProps<{
     portal: string; canManage: boolean; status?: string;
-    article: { id: number; title: string; status: string; label: string; revision: number; publishAt: string | null; publishedAt: string | null };
+    article: { id: number; title: string; status: string; label: string; revision: number; publishAt: string | null; breakingUntil: string | null; publishedAt: string | null };
     available: string[]; actions: Record<string, string>;
     history: { data: { id: number; event: string; note: string | null; created_at: string }[]; prev_page_url: string | null; next_page_url: string | null };
 }>();
 const entry = '/admin/artigos/' + props.article.id;
-const form = useForm({ action: '', revision: props.article.revision, publish_at: '', title: props.article.title, note: '' });
+const form = useForm({ action: '', revision: props.article.revision, publish_at: '', hours: 4, title: props.article.title, note: '' });
 watch(() => props.article.revision, revision => {
-    form.reset('action', 'publish_at', 'note');
+    form.reset('action', 'publish_at', 'hours', 'note');
     form.revision = revision;
     form.title = props.article.title;
 });
@@ -31,6 +31,7 @@ function submit() {
         <p class="mt-2 font-semibold text-slate-700">{{ article.label }}</p>
         <p v-if="article.publishAt" class="text-sm text-slate-700">Agendado para {{ article.publishAt }} (Maceió)</p>
         <p v-if="article.publishedAt" class="text-sm text-slate-700">Publicado em {{ article.publishedAt }} (Maceió)</p>
+        <p v-if="article.breakingUntil" class="text-sm text-slate-700">Destaque de última hora até {{ article.breakingUntil }} (Maceió)</p>
         <div class="mt-4 flex flex-wrap gap-4 text-sm font-semibold text-teal-900">
             <Link v-if="article.status === 'draft'" :href="entry" class="underline">Editar rascunho</Link>
             <Link v-if="article.status !== 'trashed'" :href="entry + '/historico'" class="underline">Histórico e comentários</Link>
@@ -48,6 +49,10 @@ function submit() {
             <label v-if="form.action === 'schedule'" class="grid gap-1 text-sm font-semibold">
                 Publicar em (Maceió)
                 <input v-model="form.publish_at" type="datetime-local" required class="min-w-0 rounded-lg border border-slate-400 p-2 font-normal">
+            </label>
+            <label v-if="form.action === 'breaking_on'" class="grid gap-1 text-sm font-semibold">
+                Horas em destaque
+                <input v-model.number="form.hours" type="number" min="1" max="24" required class="rounded-lg border border-slate-400 p-2 font-normal">
             </label>
             <label v-if="form.action === 'correct'" class="grid gap-1 text-sm font-semibold">
                 Título corrigido

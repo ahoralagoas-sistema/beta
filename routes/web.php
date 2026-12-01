@@ -50,6 +50,7 @@ Route::middleware([RequirePublicPortal::class, ResolveTenant::class])->group(fun
     Route::get('/sitemap-imagens.xml', [PortalFeedController::class, 'images']);
     Route::get('/sitemaps/imagens-{page}.xml', [PortalFeedController::class, 'images'])->where('page', '[1-9][0-9]{0,4}');
     Route::get('/rss.xml', [PortalFeedController::class, 'rss']);
+    Route::get('/mais-lidas', [PortalController::class, 'popular']);
     Route::get('/noticias', [PortalController::class, 'news']);
     Route::get('/noticias/{slug}', [PortalController::class, 'article']);
     Route::get('/{kind}/{slug}', [PortalController::class, 'taxonomy'])->whereIn('kind', array_keys(PortalNavigation::GROUPS));

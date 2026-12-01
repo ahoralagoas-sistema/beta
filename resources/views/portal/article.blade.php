@@ -25,6 +25,10 @@
             </nav>
         @endif
     </header>
+    <nav class="sharing" aria-label="Compartilhar notícia">
+        <a href="https://wa.me/?text={{ rawurlencode($article->title.' '.$seo['canonical']) }}" target="_blank" rel="noopener noreferrer">Compartilhar por WhatsApp</a>
+        <a href="mailto:?subject={{ rawurlencode($article->title) }}&amp;body={{ rawurlencode($seo['canonical']) }}">Enviar por e-mail</a>
+    </nav>
     <div class="prose">
         @if($content !== null)
             {!! $content !!}
@@ -39,4 +43,10 @@
         @endif
     </div>
 </article>
+@if($related->isNotEmpty())
+    <section class="related">
+        <h2 class="listing-title">Notícias relacionadas</h2>
+        @include('portal.cards', ['items' => $related, 'lead' => false, 'sectionCards' => true])
+    </section>
+@endif
 @endsection

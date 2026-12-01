@@ -2,8 +2,8 @@
 import { useForm } from '@inertiajs/vue3';
 import AdminShell from '../../components/AdminShell.vue';
 
-const props = defineProps<{ portal: string; name: string; tagline: string | null; theme: string; themes: Record<string, string>; status?: string; canManagePlatform: boolean }>();
-const form = useForm({ name: props.name, tagline: props.tagline ?? '', portal_theme: props.theme });
+const props = defineProps<{ portal: string; name: string; tagline: string | null; theme: string; newsletterUrl: string | null; themes: Record<string, string>; status?: string; canManagePlatform: boolean }>();
+const form = useForm({ name: props.name, tagline: props.tagline ?? '', portal_theme: props.theme, newsletter_url: props.newsletterUrl ?? '' });
 </script>
 
 <template>
@@ -28,6 +28,11 @@ const form = useForm({ name: props.name, tagline: props.tagline ?? '', portal_th
                 </select>
                 <span v-if="form.errors.portal_theme" role="alert" class="text-red-800">{{ form.errors.portal_theme }}</span>
             </div>
+            <label class="grid gap-1 text-sm font-semibold">
+                Endereço de inscrição na newsletter (opcional)
+                <input v-model="form.newsletter_url" type="url" maxlength="500" placeholder="https://" class="rounded-lg border border-slate-400 p-2.5 font-normal">
+                <span v-if="form.errors.newsletter_url" role="alert" class="text-red-800">{{ form.errors.newsletter_url }}</span>
+            </label>
             <button :disabled="form.processing" class="rounded-lg bg-teal-800 px-4 py-2 font-semibold text-white disabled:opacity-60">Salvar</button>
         </form>
     </AdminShell>

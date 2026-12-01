@@ -81,3 +81,5 @@ Cadastre o nome do veículo, como **A Hora Alagoas**, e escolha o tema em **Conf
 Em **Home**, combine notícias recentes, blocos por editoria e notícias fixadas. Reordene por arraste ou pelos botões de posição, salve uma versão, confira a prévia e ative imediatamente ou agende no horário de Maceió. A home omite notícias indisponíveis e evita repetir itens entre blocos.
 
 O portal oferece `/robots.txt`, `/sitemap.xml`, `/sitemap-noticias.xml`, `/sitemap-imagens.xml` e `/rss.xml`. Os metadados usam o primeiro domínio cadastrado como canonical. Em **Portal → Gerenciar redirecionamentos**, cadastre caminhos antigos para destinos públicos internos. Mantenha `PUBLISHER_ALLOW_INDEXING=false` em testes.
+
+O fluxo editorial permite destacar uma notícia publicada como **Última hora** por até 24 horas. O portal oferece compartilhamento por WhatsApp ou e-mail e notícias relacionadas por classificação. A contagem agregada de leituras e o ranking de sete dias ficam disponíveis com `PUBLISHER_COUNT_READS=true`, respeitando DNT e GPC. A inscrição de newsletter aparece somente quando houver um endereço HTTPS configurado.

@@ -16,21 +16,23 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PortalController
 {
-    public function __construct(private readonly PortalNavigation $navigation, private readonly PortalArticles $articles, private readonly PortalSeo $seo) {}
+    public function __construct(private readonly PortalNavigation $navigation, private readonly PortalArticles $articles, private readonly PortalSeo $seo, private readonly PortalAudience $audience) {}
 
     public function home(Tenant $tenant, ?HomeLayout $layout = null, bool $preview = false): View
     {
         $layout ??= $tenant->home_layout_id === null ? null : HomeLayout::forPortal($tenant)->find($tenant->home_layout_id);
         $blocks = $layout === null ? [] : $this->articles->sections($tenant, $layout);
+        $breaking = $this->articles->published($tenant)->where('breaking_until', '>', now())
+            ->latest('breaking_until')->orderByDesc('id')->first(['id', 'slug', 'title']);
         if ($blocks === []) {
             return view('portal.listing', $this->layout($tenant, '/', 'Últimas notícias', $preview) + [
                 'title' => 'Últimas notícias',
                 'items' => $this->listing($this->articles->published($tenant)),
-                'lead' => true, 'preview' => $preview,
+                'lead' => true, 'preview' => $preview, 'breaking' => $breaking,
             ]);
         }
 
-        return view('portal.home', $this->layout($tenant, '/', 'Início', $preview) + ['title' => 'Início', 'blocks' => $blocks, 'preview' => $preview]);
+        return view('portal.home', $this->layout($tenant, '/', 'Início', $preview) + ['title' => 'Início', 'blocks' => $blocks, 'preview' => $preview, 'breaking' => $breaking]);
     }
 
     public function news(Request $request): View
@@ -39,6 +41,19 @@ class PortalController
 
         return view('portal.listing', $this->layout($tenant, '/noticias', 'Últimas notícias') + [
             'title' => 'Últimas notícias', 'items' => $this->listing($this->articles->published($tenant)), 'lead' => true,
+        ]);
+    }
+
+    public function popular(Request $request): View
+    {
+        abort_unless(config('publisher.count_reads'), 404);
+        $tenant = $request->attributes->get(Tenant::class);
+
+        return view('portal.listing', $this->layout($tenant, '/mais-lidas', 'Mais lidas', true) + [
+            'title' => 'Mais lidas nos últimos 7 dias',
+            'items' => $this->listing($this->audience->popular($tenant, $this->articles->published($tenant))),
+            'emptyMessage' => 'Ainda não há leituras registradas neste período.',
+            'lead' => false,
         ]);
     }
 
@@ -62,10 +77,15 @@ class PortalController
         $breadcrumbs[] = ['label' => $article->title, 'path' => '/noticias/'.$article->slug];
         $cover = DB::table('article_media')->where(['tenant_id' => $tenant->id, 'article_id' => $article->id])
             ->orderBy('media_id')->value('media_id');
+        $terms = DB::table('article_terms')->where(['tenant_id' => $tenant->id, 'article_id' => $article->id])->pluck('editorial_term_id');
+        $related = $terms->isEmpty() ? collect() : $this->articles->cards($this->articles->published($tenant)
+            ->where('id', '<>', $article->id)->whereIn('id', DB::table('article_terms')->where('tenant_id', $tenant->id)
+            ->whereIn('editorial_term_id', $terms)->select('article_id')))->limit(3)->get();
+        $this->audience->record($request, $article);
         $layout = $this->layout($tenant, '/noticias/'.$article->slug, $article->title);
         $layout['seo'] = $this->seo->article($tenant, $article, $metadata->get('autores')?->all() ?? [], $cover, $breadcrumbs);
 
-        return view('portal.article', $layout + compact('article', 'content', 'metadata', 'corrections', 'breadcrumbs') + [
+        return view('portal.article', $layout + compact('article', 'content', 'metadata', 'corrections', 'breadcrumbs', 'related') + [
             'title' => $article->title,
         ]);
     }

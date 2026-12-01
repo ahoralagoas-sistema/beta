@@ -30,3 +30,5 @@ O documento TipTap é gravado em `articles.content` após validação da árvore
 `home_layout_versions` guarda versões imutáveis dos blocos e o agendamento. `tenants.home_layout_id` aponta para a versão ativa; a leitura exige que a versão pertença ao próprio tenant. O agendador e a ativação manual serializam a troca pela linha do portal.
 
 `redirects` guarda origens únicas e destinos públicos internos por portal. O fallback usa redirecionamentos apenas para URLs que responderiam com 404.
+
+`article_daily_reads` agrega leituras por artigo, tenant e data em America/Maceio, sem gravar IP ou identidade na tabela. A sessão reduz recargas repetidas. `articles.breaking_until` guarda a expiração do destaque em UTC. `tenants.newsletter_url` guarda o destino HTTPS de inscrição quando configurado.

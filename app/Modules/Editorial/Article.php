@@ -17,7 +17,7 @@ class Article extends Model
 
     protected function casts(): array
     {
-        return ['planned_at' => 'datetime', 'custom_fields' => 'array', 'content' => 'array', 'revision' => 'integer', 'publish_at' => 'datetime', 'published_at' => 'datetime'];
+        return ['planned_at' => 'datetime', 'custom_fields' => 'array', 'content' => 'array', 'revision' => 'integer', 'publish_at' => 'datetime', 'published_at' => 'datetime', 'breaking_until' => 'datetime'];
     }
 
     public function terms(): BelongsToMany

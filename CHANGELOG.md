@@ -2,6 +2,11 @@
 
 Este arquivo registra alterações efetivamente realizadas. Adotar versionamento semântico para releases futuras. A seção Não lançado não representa uma versão operacional.
 
+## [Não lançado] — F3.4 — 2026-11-30
+
+- Mais lidas com contagem real agregada, deduplicação por sessão e respeito a DNT/GPC.
+- Relacionadas por classificação, destaque urgente com expiração, compartilhamento e link configurável de inscrição na newsletter.
+
 ## [Não lançado] — F3.3 — 2026-11-30
 
 - Canonical, Open Graph, JSON-LD, breadcrumbs, RSS e sitemaps geral, de notícias e de imagens.

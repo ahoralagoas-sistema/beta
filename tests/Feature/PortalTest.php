@@ -108,6 +108,34 @@ class PortalTest extends TestCase
         $this->get($host.'/rss.xml')->assertSee('Cultura &amp; lazer', false);
     }
 
+    public function test_audience_counts_reads_from_real_visits_and_expiring_breaking_news(): void
+    {
+        config(['publisher.public_portal' => true, 'publisher.count_reads' => true]);
+        $host = 'http://norte.example.test';
+        $tenant = $this->portal('norte.example.test', 'Portal Norte');
+        $this->article($tenant, 'Manchete em destaque', 'destaque', 'published');
+        $this->article($tenant, 'Outra notícia', 'outra', 'published');
+        $article = DB::table('articles')->where('slug', 'destaque')->value('id');
+        $other = DB::table('articles')->where('slug', 'outra')->value('id');
+
+        $this->withoutVite()->get($host.'/noticias/destaque')->assertOk()->assertSee('https://wa.me/', false);
+        $this->get($host.'/noticias/destaque')->assertOk();
+        $this->get($host.'/noticias/outra', ['Sec-GPC' => '1'])->assertOk();
+        $this->assertDatabaseHas('article_daily_reads', ['tenant_id' => $tenant, 'article_id' => $article, 'read_count' => 1]);
+        $this->assertDatabaseMissing('article_daily_reads', ['article_id' => $other]);
+        $this->withSession(['publisher_read.'.$tenant => []])->get($host.'/noticias/destaque')->assertOk();
+        $this->assertDatabaseHas('article_daily_reads', ['tenant_id' => $tenant, 'article_id' => $article, 'read_count' => 2]);
+        $this->get($host.'/mais-lidas')->assertOk()->assertSeeText('Manchete em destaque')->assertDontSeeText('Outra notícia');
+
+        $user = User::factory()->create();
+        $this->artisan('publisher:member-create', ['host' => 'norte.example.test', 'email' => $user->email, 'role' => 'gestor'])->assertSuccessful();
+        $this->actingAs($user)->withSession([EnsureTenantIdentity::SESSION_TENANT => $tenant]);
+        $this->post($host."/admin/artigos/{$article}/fluxo", ['action' => 'breaking_on', 'revision' => 0, 'hours' => 1])->assertRedirect();
+        $this->get($host.'/')->assertSeeText('Última hora');
+        $this->travel(61)->minutes();
+        $this->get($host.'/')->assertDontSeeText('Última hora');
+    }
+
     private function portal(string $host, string $name): int
     {
         $this->artisan('publisher:tenant-create', ['name' => $name, 'host' => $host])->assertSuccessful();

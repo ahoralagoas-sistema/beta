@@ -31,6 +31,8 @@ class ArticleWorkflow
         'trash' => 'Mover para a lixeira',
         'restore' => 'Restaurar como rascunho',
         'correct' => 'Registrar correção',
+        'breaking_on' => 'Destacar como última hora',
+        'breaking_off' => 'Retirar destaque de última hora',
     ];
 
     public const EVENTS = [
@@ -44,6 +46,8 @@ class ArticleWorkflow
         'trashed' => 'Movido para a lixeira',
         'restored' => 'Restaurado como rascunho',
         'corrected' => 'Corrigido',
+        'breaking_started' => 'Destaque de última hora iniciado',
+        'breaking_ended' => 'Destaque de última hora retirado',
     ];
 
     private const TRANSITIONS = [
@@ -51,7 +55,7 @@ class ArticleWorkflow
         'in_review' => ['changes' => ['draft', 'changes_requested'], 'approve' => ['approved', 'approved']],
         'approved' => ['schedule' => ['scheduled', 'scheduled'], 'publish' => ['published', 'published'], 'changes' => ['draft', 'changes_requested']],
         'scheduled' => ['unschedule' => ['approved', 'unscheduled']],
-        'published' => ['archive' => ['archived', 'archived'], 'correct' => ['published', 'corrected']],
+        'published' => ['archive' => ['archived', 'archived'], 'correct' => ['published', 'corrected'], 'breaking_on' => ['published', 'breaking_started'], 'breaking_off' => ['published', 'breaking_ended']],
         'archived' => ['trash' => ['trashed', 'trashed'], 'restore' => ['draft', 'restored']],
         'trashed' => ['restore' => ['draft', 'restored']],
     ];
@@ -59,6 +63,10 @@ class ArticleWorkflow
     public function available(Article $article, bool $manager): array
     {
         $actions = array_keys(self::TRANSITIONS[$article->status] ?? []);
+
+        if ($article->breaking_until === null || $article->breaking_until->isPast()) {
+            $actions = array_values(array_diff($actions, ['breaking_off']));
+        }
 
         return $manager ? $actions : array_values(array_intersect($actions, ['submit', 'trash', 'restore']));
     }
@@ -87,6 +95,13 @@ class ArticleWorkflow
         if ($action === 'correct') {
             ArticleVersion::capture($article);
             $article->title = $input['title'];
+        }
+
+        if ($action === 'breaking_on') {
+            $article->breaking_until = now()->addHours((int) $input['hours']);
+        }
+        if ($action === 'breaking_off' || $status !== 'published') {
+            $article->breaking_until = null;
         }
 
         $this->saveTransition($article, $tenant, $status, $event, $actor->id, $input['note'] ?? null);

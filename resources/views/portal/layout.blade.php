@@ -39,9 +39,13 @@
                 @foreach($menu as $link)
                     <a href="{{ $link['url'] }}">{{ $link['label'] }}</a>
                 @endforeach
+                @if(config('publisher.count_reads'))<a href="/mais-lidas">Mais lidas</a>@endif
             </nav>
         @else
-            <nav aria-label="Menu principal"><a href="/">Início</a></nav>
+            <nav aria-label="Menu principal">
+                <a href="/">Início</a>
+                @if(config('publisher.count_reads'))<a href="/mais-lidas">Mais lidas</a>@endif
+            </nav>
         @endif
         <form action="/busca" method="get" class="search">
             <label for="busca" class="sr-only">Buscar no portal</label>
@@ -50,6 +54,13 @@
         </form>
     </div>
 </div>
+@if(isset($breaking))
+    <div class="breaking">
+        <div class="container"><strong>Última hora</strong>
+            <a href="{{ ($preview ?? false) ? '/admin/artigos/'.$breaking->id.'/previa' : '/noticias/'.$breaking->slug }}">{{ $breaking->title }}</a>
+        </div>
+    </div>
+@endif
 <main class="container main" id="conteudo">
     @if($preview ?? false)<p class="message">Prévia privada da home.</p>@endif
     @yield('body')
@@ -57,6 +68,7 @@
 <footer class="footer">
     <div class="container">
         <a href="/" class="footer-name">{{ $tenant->name }}</a>
+        @if($tenant->newsletter_url)<a href="{{ $tenant->newsletter_url }}" rel="noopener noreferrer">Assinar newsletter</a>@endif
         <a href="/admin/login">Acesso à redação</a>
     </div>
 </footer>

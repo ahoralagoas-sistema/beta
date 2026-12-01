@@ -22,7 +22,7 @@ Aceite: jornalista cria rascunho, editor aprova, scheduler publica; versão rest
 - [x] F3.1 Home, artigo, editoria, município, autor, busca, menus, páginas institucionais, temas configuráveis e identidade A Hora Alagoas.
 - [x] F3.2 Home manager: fixação de notícias, drag/drop, blocos automáticos, deduplicação, preview, versões e agendamento.
 - [x] F3.3 SEO: canonical, meta tags, OG, robots, sitemap geral/notícias/imagens, RSS, JSON-LD, breadcrumbs, 301/302, 404 e links internos.
-- [ ] F3.4 Mais lidas, relacionadas, breaking news, compartilhamento, newsletter CTA, leitura em áudio opcional e acessibilidade.
+- [x] F3.4 Mais lidas, relacionadas, breaking news, compartilhamento, newsletter CTA, leitura em áudio opcional e acessibilidade.
 Aceite: publicação visível na URL correta, SSR, sitemap válido, redirects e cache testados; layout responsivo. Não prometer indexação Google.
 
 ## Fase 4 — IA e automação (P1; depende F2/F3)

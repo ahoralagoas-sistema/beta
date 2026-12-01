@@ -38,6 +38,7 @@ class ArticleWorkflowController
                 'label' => ArticleWorkflow::STATUSES[$draft->status],
                 'revision' => $draft->revision,
                 'publishAt' => $draft->publish_at?->timezone(Article::EDITORIAL_TIMEZONE)->format('d/m/Y H:i'),
+                'breakingUntil' => $draft->breaking_until?->isFuture() ? $draft->breaking_until->timezone(Article::EDITORIAL_TIMEZONE)->format('d/m/Y H:i') : null,
                 'publishedAt' => $draft->published_at?->timezone(Article::EDITORIAL_TIMEZONE)->format('d/m/Y H:i'),
             ],
             'available' => $workflow->available($draft, $manager),
@@ -54,6 +55,7 @@ class ArticleWorkflowController
             'action' => ['required', Rule::in(array_keys(ArticleWorkflow::ACTIONS))],
             'revision' => ['required', 'integer', 'min:0'],
             'publish_at' => ['required_if:action,schedule', 'nullable', 'date_format:Y-m-d\TH:i'],
+            'hours' => ['required_if:action,breaking_on', 'nullable', 'integer', 'min:1', 'max:24'],
             'title' => ['required_if:action,correct', 'nullable', 'string', 'max:180'],
             'note' => ['required_if:action,correct,changes', 'nullable', 'string', 'max:2000'],
         ], [

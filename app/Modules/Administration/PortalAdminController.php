@@ -37,6 +37,7 @@ class PortalAdminController
             'portal' => $tenant->name,
             'name' => $tenant->name,
             'tagline' => $tenant->tagline,
+            'newsletterUrl' => $tenant->newsletter_url,
             'theme' => $tenant->portal_theme,
             'themes' => PortalNavigation::THEMES,
             'canManagePlatform' => Gate::allows('manage-platform'),
@@ -51,6 +52,7 @@ class PortalAdminController
         $values = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'tagline' => ['nullable', 'string', 'max:180'],
+            'newsletter_url' => ['nullable', 'string', 'max:500', 'url:https'],
             'portal_theme' => ['sometimes', Rule::in(array_keys(PortalNavigation::THEMES))],
         ], [
             'name.required' => 'Informe o nome do portal.',

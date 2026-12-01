@@ -93,3 +93,10 @@ time { color: var(--muted); font-size: .88rem; }
 
 .breadcrumbs ol { display: flex; flex-wrap: wrap; gap: .3rem .65rem; padding: 0; margin: 0 0 1.2rem; list-style: none; font-size: .8rem; color: var(--muted); }
 .breadcrumbs li + li::before { content: "/"; margin-right: .65rem; }
+
+.breaking { background: var(--accent); color: #fff; padding-block: .65rem; }
+.breaking .container, .sharing { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.breaking strong { font-size: .9rem; letter-spacing: .035em; }
+.breaking a { overflow-wrap: anywhere; }
+.sharing { margin-block: -.35rem 1rem; color: var(--accent); font-size: .88rem; font-weight: 650; }
+.related { margin-top: 2.6rem; }
