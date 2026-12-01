@@ -2,6 +2,7 @@
 
 use App\Modules\Administration\PlatformController;
 use App\Modules\Administration\PortalAdminController;
+use App\Modules\AI\AiAdminController;
 use App\Modules\Editorial\ArticleController;
 use App\Modules\Editorial\ArticleWorkflowController;
 use App\Modules\Editorial\EditorialActivityController;
@@ -87,6 +88,11 @@ Route::prefix('admin')->middleware([ResolveTenant::class, EnsureTenantIdentity::
 
     Route::middleware('auth')->group(function (): void {
         Route::get('/', [PortalAdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('/ia', [AiAdminController::class, 'index'])->name('admin.ai');
+        Route::patch('/ia/provedores/{engine}', [AiAdminController::class, 'provider'])->middleware('throttle:20,1');
+        Route::post('/ia/provedores/{engine}/testar', [AiAdminController::class, 'test'])->middleware('throttle:10,1');
+        Route::post('/ia/prompts', [AiAdminController::class, 'prompt'])->middleware('throttle:20,1');
+
         Route::get('/configuracoes', [PortalAdminController::class, 'settings'])->name('admin.settings');
         Route::patch('/configuracoes', [PortalAdminController::class, 'update']);
         Route::get('/plataforma', [PlatformController::class, 'index'])->name('admin.platform');

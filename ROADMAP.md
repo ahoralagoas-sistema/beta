@@ -26,7 +26,7 @@ Aceite: jornalista cria rascunho, editor aprova, scheduler publica; versão rest
 Aceite: publicação visível na URL correta, SSR, sitemap válido, redirects e cache testados; layout responsivo. Não prometer indexação Google.
 
 ## Fase 4 — IA e automação (P1; depende F2/F3)
-- [ ] F4.1 Adaptadores OpenAI, Gemini, Anthropic, OpenRouter e modelos compatíveis; segredos criptografados, prompts por tarefa, limites e consumo.
+- [x] F4.1 Adaptadores OpenAI, Gemini, Anthropic, OpenRouter e modelos compatíveis; segredos criptografados, prompts por tarefa, limites e consumo.
 - [ ] F4.2 Assistente editorial: títulos, revisão, resumo, SEO, tags, classificação, links, pautas, entrevistas, legendas, transcrição e imagens identificadas; comparação e aprovação humana.
 - [ ] F4.3 Fontes RSS/APIs/releases autorizados, regras por editoria, horários, filtros, direitos, frequência, logs e filas.
 - [ ] F4.4 Deduplicação URL/hash/ID/similaridade, retentativas, SSRF, rastreabilidade e rascunhos; publicação automática apenas quando autorizada e licenciada.

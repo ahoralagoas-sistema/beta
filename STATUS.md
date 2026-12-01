@@ -1,7 +1,7 @@
 # Status do projeto — Publisher
 
-Data de referência: 30/11/2026 (America/Maceio).
-Estado: **Fases 1–3 verificadas localmente e publicadas no GitHub**.
+Data de referência: 01/12/2026 (America/Maceio).
+Estado: **Fases 1–3 e F4.1 verificadas e publicadas no GitHub**.
 Repositório de destino: https://github.com/ahoralagoas-sistema/beta
 
 ## Concluído
@@ -34,25 +34,28 @@ Repositório de destino: https://github.com/ahoralagoas-sistema/beta
 
 - Recursos de leitura com ranking por acessos registrados, relacionadas por classificação, destaque urgente com expiração, compartilhamento e CTA de newsletter por configuração.
 
+- Painel de IA com configuração e teste explícito de OpenAI, Anthropic, Gemini e OpenRouter, modelos por serviço, chave criptografada, prompts versionados e registro de limites e consumo.
+
 ## Verificação
 
 | Verificação | Resultado |
 |---|---|
 | Instalação de produção local | Clone limpo do GitHub em `e4e69b5`, `composer install --no-dev`, `npm ci`, build, 15 migrations, caches de configuração/rotas/views, assets, login, `/up` e resposta 404 para `/.env` |
 | `composer validate --strict`, `composer check-platform-reqs` | Aprovados |
-| `php artisan migrate --no-interaction` | Quinze migrations verificadas em SQLite e MariaDB 11.4 |
-| `composer test` | 29 testes e 348 asserções em SQLite e MariaDB, cobrindo autenticação, 2FA, recuperação, isolamento, permissões e administração |
+| `php artisan migrate --no-interaction` | Dezesseis migrations verificadas em SQLite e MariaDB 11.4 |
+| `composer test` | 33 testes e 412 asserções em SQLite e MariaDB, incluindo credenciais, isolamento, quotas e contratos dos provedores de IA |
 | `vendor/bin/pint --test` | Aprovado |
 | `npm run typecheck`, `npm run build` | Aprovados |
 | `composer audit`, `npm audit` | Zero avisos de segurança reportados na execução |
-| Chromium headless com Playwright | Em 390 px, login, alteração do portal, cadastro de 2FA, logout e novo login com código de recuperação. Cadastro de editoria e criação, reabertura e exclusão de rascunho verificados em 390 px. Edição rich text, autosave e prévia também verificados em 390 px. Comentário, comparação, restauração, pauta e calendário aprovados no Chromium. Aprovação, publicação, correção, arquivo e lixeira em lote aprovados no Chromium. Upload, recorte e prévia responsiva de mídia aprovados. Leitura SSR sem JavaScript, página institucional, menu e busca aprovados. Reordenação, fixação, prévia e ativação da home em 1280 px. Redirecionamento, canonical, noindex, breadcrumbs e 404 aprovados. Ranking e compartilhamento após leitura real aprovados sem JavaScript. A fundação F1.1 foi verificada em 1280 px |
+| Chromium headless com Playwright | Em 390 px, login, alteração do portal, cadastro de 2FA, logout e novo login com código de recuperação. Cadastro de editoria e criação, reabertura e exclusão de rascunho verificados em 390 px. Edição rich text, autosave e prévia também verificados em 390 px. Comentário, comparação, restauração, pauta e calendário aprovados no Chromium. Aprovação, publicação, correção, arquivo e lixeira em lote aprovados no Chromium. Upload, recorte e prévia responsiva de mídia aprovados. Leitura SSR sem JavaScript, página institucional, menu e busca aprovados. Reordenação, fixação, prévia e ativação da home em 1280 px. Redirecionamento, canonical, noindex, breadcrumbs e 404 aprovados. Ranking e compartilhamento após leitura real aprovados sem JavaScript. A fundação F1.1 foi verificada em 1280 px. Configuração offline de IA e versão de prompt verificadas no Chromium em 390 px |
 
 A verificação usou PHP 8.4.28, Node.js 24.22.3 e npm 11.19.1. O Composer resolveu o lockfile com PHP 8.3.0 como plataforma mínima. A execução em PHP 8.3 e as migrations no servidor Hostinger ainda precisam de verificação direta. O PHP local extraído de pacotes Debian emitiu um aviso de metadados da biblioteca PCRE sem falha nas verificações.
 
 ## Pendências
 
-- **Próxima etapa, F4.1:** provedores de IA, segredos criptografados, prompts e consumo.
+- **Próxima etapa, F4.2:** assistente editorial e revisão de sugestões.
+- Os contratos HTTP foram verificados em testes com respostas controladas. Chamadas reais e faturamento do provedor aguardam credenciais autorizadas.
 - Entrega real de recuperação de senha depende do transporte SMTP do ambiente de testes.
-- **Fases 4–8:** IA e automação, monetização, audiência e distribuição, módulos SaaS e preparação para produção. Cada item segue aberto no [ROADMAP.md](ROADMAP.md).
+- **F4.2–F8.4:** assistente editorial, automação, monetização, audiência e distribuição, módulos SaaS e preparação para produção. Cada item segue aberto no [ROADMAP.md](ROADMAP.md).
 
 A branch `main` foi publicada no GitHub. O hPanel exige autenticação. O ambiente de testes na Hostinger aguarda a autorização da conta e a inspeção do site de destino. A saída opcional de áudio não está implementada.

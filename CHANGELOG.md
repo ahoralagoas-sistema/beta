@@ -2,6 +2,11 @@
 
 Este arquivo registra alterações efetivamente realizadas. Adotar versionamento semântico para releases futuras. A seção Não lançado não representa uma versão operacional.
 
+## [Não lançado] — F4.1 — 2026-12-01
+
+- Provedores OpenAI, Anthropic, Gemini e OpenRouter com modelos configuráveis, chave criptografada e teste explícito de conexão.
+- Prompts versionados por tarefa, limites diários por serviço e tokens/custos reportados pela API.
+
 ## [Não lançado] — F3.4 — 2026-11-30
 
 - Mais lidas com contagem real agregada, deduplicação por sessão e respeito a DNT/GPC.

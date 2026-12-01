@@ -19,6 +19,7 @@ const logout = useForm({});
                 <Link v-if="canManage" href="/admin/site" class="hover:underline">Portal</Link>
                 <Link v-if="canManage" href="/admin/home" class="hover:underline">Home</Link>
                 <Link v-if="canManage" href="/admin/configuracoes" class="hover:underline">Configurações</Link>
+                <Link v-if="canManage" href="/admin/ia" class="hover:underline">IA</Link>
                 <Link v-if="canManagePlatform" href="/admin/plataforma" class="hover:underline">Plataforma</Link>
                 <Link href="/admin/notificacoes" class="hover:underline">Notificações</Link>
                 <Link href="/admin/seguranca" class="hover:underline">Segurança</Link>
