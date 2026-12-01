@@ -1,6 +1,6 @@
 # Arquitetura — Publisher
 
-Estado: fundação F1.1–F1.5 e fluxo editorial F2.1–F2.4 implementadas.
+Estado: fundação F1.1–F1.5 e fluxo editorial e mídia F2.1–F2.5 implementadas.
 
 ## Objetivos e decisões
 CMS editorial independente, modular, econômico, com portal SSR, administração SPA via Inertia e futuro SaaS multiportal. Adotar monólito modular antes de considerar microsserviços. Não utilizar WordPress como dependência.

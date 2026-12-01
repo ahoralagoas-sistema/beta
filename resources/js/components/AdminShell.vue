@@ -12,6 +12,7 @@ const logout = useForm({});
             <nav aria-label="Administração" class="flex flex-wrap items-center gap-4 text-sm font-semibold text-teal-800">
                 <Link href="/admin" class="hover:underline">Painel</Link>
                 <Link href="/admin/artigos" class="hover:underline">Artigos</Link>
+                <Link href="/admin/midia" class="hover:underline">Mídia</Link>
                 <Link href="/admin/pautas" class="hover:underline">Pautas</Link>
                 <Link href="/admin/calendario" class="hover:underline">Calendário</Link>
                 <Link v-if="canManage" href="/admin/classificacao/editorias" class="hover:underline">Classificação</Link>

@@ -66,8 +66,8 @@ class EditorialActivityController
         $saved = $this->version($draft, $version);
         $snapshot = $saved->snapshot;
         $current = ArticleVersion::snapshot($draft);
-        $pastHtml = $snapshot['content'] === null ? null : (new ArticlePreview)->render($snapshot['content']);
-        $currentHtml = $current['content'] === null ? null : (new ArticlePreview)->render($current['content']);
+        $pastHtml = $snapshot['content'] === null ? null : (new ArticlePreview)->forTenant($draft->tenant_id, $snapshot['content'])->render($snapshot['content']);
+        $currentHtml = $current['content'] === null ? null : (new ArticlePreview)->forTenant($draft->tenant_id, $current['content'])->render($current['content']);
 
         return Inertia::render('Editorial/Compare', $this->context($request, $draft) + [
             'versionId' => $saved->id,
@@ -100,7 +100,7 @@ class EditorialActivityController
 
             if ($snapshot['content'] !== null) {
                 try {
-                    $snapshot['content'] = (new ArticleDocument($request->getHost()))->validate($snapshot['content']);
+                    $snapshot['content'] = (new ArticleDocument($request->getHost(), $draft->tenant_id))->validate($snapshot['content']);
                 } catch (ValidationException) {
                     throw ValidationException::withMessages(['revision' => 'Esta versão contém um bloco que já não é autorizado.']);
                 }
@@ -114,6 +114,7 @@ class EditorialActivityController
             }
             $draft->increment('revision');
             $draft->terms()->sync($termIds);
+            $draft->syncMedia();
         });
 
         return redirect()->route('editorial.article', $article)->with('status', 'Versão restaurada.');

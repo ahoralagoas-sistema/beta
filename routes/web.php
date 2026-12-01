@@ -11,6 +11,7 @@ use App\Modules\Editorial\EditorialTerm;
 use App\Modules\Editorial\EditorialTermController;
 use App\Modules\Identity\EnsureTenantIdentity;
 use App\Modules\Identity\PortalPasswordController;
+use App\Modules\Media\MediaController;
 use App\Modules\Tenancy\ResolveTenant;
 use App\Modules\Tenancy\Tenant;
 use Illuminate\Http\Request;
@@ -60,6 +61,13 @@ Route::prefix('admin')->middleware([ResolveTenant::class, EnsureTenantIdentity::
         Route::get('/plataforma', [PlatformController::class, 'index'])->name('admin.platform');
         Route::patch('/plataforma/{portal}', [PlatformController::class, 'update'])->whereNumber('portal');
 
+        Route::get('/midia', [MediaController::class, 'index'])->name('media.library');
+        Route::post('/midia', [MediaController::class, 'store'])->middleware('throttle:15,1');
+        Route::get('/midia-opcoes', [MediaController::class, 'options'])->middleware('throttle:60,1');
+        Route::patch('/midia/{asset}', [MediaController::class, 'update'])->whereNumber('asset');
+        Route::patch('/midia/{asset}/recorte', [MediaController::class, 'crop'])->whereNumber('asset')->middleware('throttle:20,1');
+        Route::get('/midia/{asset}/arquivo/{size}/{format}', [MediaController::class, 'file'])
+            ->whereNumber('asset')->whereIn('size', ['s', 'm', 'l', 'recorte'])->whereIn('format', ['webp', 'avif']);
         Route::get('/artigos', [ArticleController::class, 'index'])->name('editorial.articles');
         Route::get('/artigos/novo', [ArticleController::class, 'create']);
         Route::post('/artigos', [ArticleController::class, 'store']);

@@ -15,7 +15,7 @@ Aceite: instalação reproduzível, dois tenants isolados, usuário sem permiss�
 - [x] F2.2 Editor TipTap com blocos seguros: texto, listas, tabelas, citações, mídia, embeds autorizados, publicidade, links, PDF e boxes; autosave e preview.
 - [x] F2.3 Versões, comparação/restauração, bloqueio de edição concorrente, comentários internos, pautas e calendário.
 - [x] F2.4 Workflow de aprovação, agendamento idempotente, publicação, arquivo, lixeira, correções e notificações; filtros, busca e edição em massa.
-- [ ] F2.5 Media Center: upload múltiplo, crédito/licença/alt, pastas/tags, deduplicação, thumbnails, WebP/AVIF conforme suporte, recorte e mídia responsiva.
+- [x] F2.5 Media Center: upload múltiplo, crédito/licença/alt, pastas/tags, deduplicação, thumbnails, WebP/AVIF conforme suporte, recorte e mídia responsiva.
 Aceite: jornalista cria rascunho, editor aprova, scheduler publica; versão restaurável; mídia isolada; conteúdo não publicado inacessível ao público.
 
 ## Fase 3 — Portal público e SEO (P0; depende F2)

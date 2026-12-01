@@ -2,8 +2,20 @@
 
 namespace App\Modules\Editorial;
 
+use App\Modules\Media\Media;
+
 final class ArticlePreview
 {
+    private array $media = [];
+
+    public function forTenant(int $tenantId, array $document): self
+    {
+        $this->media = Media::where('tenant_id', $tenantId)->whereIn('id', ArticleDocument::mediaIds($document))
+            ->get(['id', 'alt', 'credit', 'license', 'variants'])->keyBy('id')->all();
+
+        return $this;
+    }
+
     public function render(array $node): string
     {
         $children = implode('', array_map($this->render(...), $node['content'] ?? []));
@@ -63,6 +75,7 @@ final class ArticlePreview
         $src = e($attrs['url'] ?? '');
 
         return match ($attrs['kind']) {
+            'media' => $this->mediaImage($attrs['id'], $caption),
             'image' => '<figure><img src="'.$src.'" alt="'.$caption.'" loading="lazy" referrerpolicy="no-referrer"><figcaption>'.$caption.'</figcaption></figure>',
             'pdf' => '<p>'.$this->link($attrs['url'], $caption ?: 'Abrir PDF').' (PDF)</p>',
             'video' => '<figure><iframe src="https://www.youtube-nocookie.com/embed/'.$src.'" title="'.$caption.'" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-presentation" allowfullscreen></iframe><figcaption>'.$caption.'</figcaption></figure>',
@@ -70,6 +83,28 @@ final class ArticlePreview
             'box' => '<aside>'.nl2br($caption, false).'</aside>',
             default => '',
         };
+    }
+
+    private function mediaImage(int $id, string $caption): string
+    {
+        $image = $this->media[$id] ?? null;
+        if ($image === null) {
+            return '';
+        }
+        $asset = "/admin/midia/{$id}/arquivo";
+        $large = $this->variant($image, $asset, 'l', '(min-width: 900px)');
+        $medium = $this->variant($image, $asset, 'm', '(min-width: 480px)');
+        $smallAvif = isset($image->variants['s']['avif']) ? '<source srcset="'.$asset.'/s/avif" type="image/avif">' : '';
+
+        return '<figure><picture>'.$large.$medium.$smallAvif
+            .'<img src="'.$asset.'/s/webp" alt="'.e($image->alt).'" loading="lazy"></picture>'
+            .'<figcaption>'.$caption.($caption === '' ? '' : ' · ').'Crédito: '.e($image->credit).' · '.e($image->license).'</figcaption></figure>';
+    }
+
+    private function variant(Media $image, string $asset, string $size, string $media): string
+    {
+        return (isset($image->variants[$size]['avif']) ? '<source media="'.$media.'" srcset="'.$asset.'/'.$size.'/avif" type="image/avif">' : '')
+            .'<source media="'.$media.'" srcset="'.$asset.'/'.$size.'/webp" type="image/webp">';
     }
 
     private function link(string $href, string $text, bool $sponsored = false): string

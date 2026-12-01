@@ -8,14 +8,20 @@ import { ref, watch } from 'vue';
 const props = defineProps<{ content: JSONContent; disabled: boolean }>();
 const emit = defineEmits<{ change: [content: JSONContent] }>();
 const blockTypes = {
-    image: 'Imagem',
+    media: 'Imagem da biblioteca',
+    image: 'Imagem por URL',
     pdf: 'Documento PDF',
     video: 'Vídeo do YouTube',
     sponsor: 'Publicidade',
     box: 'Box de texto',
 } as const;
 type BlockKind = keyof typeof blockTypes;
-const kind = ref<BlockKind>('image');
+const kind = ref<BlockKind>('media');
+const mediaSearch = ref('');
+const mediaOptions = ref<{ id: number; name: string; alt: string }[]>([]);
+const mediaId = ref<number | null>(null);
+const searching = ref(false);
+const searched = ref(false);
 const source = ref('');
 const caption = ref('');
 const link = ref('');
@@ -30,6 +36,7 @@ const PublisherBlock = Node.create({
     addAttributes: () => ({
         kind: { default: 'box' },
         url: { default: null },
+        id: { default: null },
         caption: { default: '' },
     }),
     renderHTML({ node }) {
@@ -75,7 +82,37 @@ function attachLink() {
     link.value = '';
 }
 
+async function searchMedia() {
+    searching.value = true;
+    error.value = '';
+    try {
+        const response = await fetch('/admin/midia-opcoes?' + new URLSearchParams({ q: mediaSearch.value }), { headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error();
+        mediaOptions.value = await response.json();
+        mediaId.value = null;
+        searched.value = true;
+    } catch {
+        error.value = 'Não foi possível pesquisar a biblioteca.';
+    } finally {
+        searching.value = false;
+    }
+}
+
 function insertBlock() {
+    if (kind.value === 'media') {
+        if (mediaId.value === null) {
+            error.value = 'Selecione uma imagem da biblioteca.';
+            return;
+        }
+        editor.value?.chain().focus().insertContent({
+            type: 'publisherBlock', attrs: { kind: 'media', id: mediaId.value, caption: caption.value.trim() },
+        }).run();
+        caption.value = '';
+        mediaId.value = null;
+        error.value = '';
+        return;
+    }
+
     const text = caption.value.trim();
     const url = source.value.trim();
     const validSource = kind.value === 'box' || (kind.value === 'video' ? /^[a-zA-Z0-9_-]{11}$/.test(url) : HTTPS.test(url));
@@ -130,12 +167,26 @@ function insertBlock() {
                             <option v-for="(label, key) in blockTypes" :key="key" :value="key">{{ label }}</option>
                         </select>
                     </label>
-                    <label v-if="kind !== 'box'" class="grid gap-1 font-semibold">
+                    <template v-if="kind === 'media'">
+                        <div class="flex flex-wrap items-end gap-2">
+                            <label class="grid min-w-0 gap-1 font-semibold">Pesquisar na biblioteca <input v-model="mediaSearch" maxlength="120" class="rounded-lg border border-slate-400 p-2 font-normal"></label>
+                            <button type="button" :disabled="searching" class="article-editor-action" @click="searchMedia">Pesquisar</button>
+                        </div>
+                        <p v-if="searched && !mediaOptions.length">Nenhuma imagem encontrada.</p>
+                        <div v-if="mediaOptions.length" class="grid gap-1">
+                            <label for="select-library-image" class="font-semibold">Imagem</label>
+                            <select id="select-library-image" v-model="mediaId" class="min-w-0 rounded-lg border border-slate-400 p-2">
+                                <option :value="null">Escolher imagem</option>
+                                <option v-for="item in mediaOptions" :key="item.id" :value="item.id">{{ item.name }} · {{ item.alt }}</option>
+                            </select>
+                        </div>
+                    </template>
+                    <label v-else-if="kind !== 'box'" class="grid gap-1 font-semibold">
                         {{ kind === 'video' ? 'ID do vídeo (11 caracteres)' : 'Endereço HTTPS autorizado' }}
                         <input v-model="source" class="rounded-lg border border-slate-400 p-2 font-normal">
                     </label>
                     <label class="grid gap-1 font-semibold">
-                        {{ kind === 'box' ? 'Texto do box' : 'Texto que descreve o bloco' }}
+                        {{ kind === 'box' ? 'Texto do box' : kind === 'media' ? 'Legenda (opcional)' : 'Texto que descreve o bloco' }}
                         <textarea v-model="caption" rows="2" maxlength="500" class="rounded-lg border border-slate-400 p-2 font-normal" />
                     </label>
                     <button type="button" class="article-editor-action justify-self-start" @click="insertBlock">Inserir bloco</button>

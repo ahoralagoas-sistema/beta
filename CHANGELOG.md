@@ -2,6 +2,11 @@
 
 Este arquivo registra alterações efetivamente realizadas. Adotar versionamento semântico para releases futuras. A seção Não lançado não representa uma versão operacional.
 
+## [Não lançado] — F2.5 — 2026-11-30
+
+- Biblioteca de mídia isolada por portal, com uploads múltiplos, deduplicação, crédito, licença, alt, pastas, tags e recorte.
+- Miniaturas e variantes responsivas WebP e AVIF quando suportado, com vínculo validado no editor e na prévia.
+
 ## [Não lançado] — F2.4 — 2026-11-30
 
 - Fluxo de revisão, aprovação, agendamento idempotente, publicação, arquivo, lixeira e correção de título com nota.

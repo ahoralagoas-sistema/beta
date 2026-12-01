@@ -96,7 +96,7 @@ class ArticleController
             'content' => ['required', 'array'],
             'revision' => ['required', 'integer', 'min:0'],
         ]);
-        $content = (new ArticleDocument($request->getHost()))->validate($input['content']);
+        $content = (new ArticleDocument($request->getHost(), $draft->tenant_id))->validate($input['content']);
 
         $revision = DB::transaction(function () use ($request, $draft, $input, $content): int {
             $fresh = $this->articles($request)->lockForUpdate()->findOrFail($draft->id);
@@ -105,6 +105,7 @@ class ArticleController
             $fresh->content = $content;
             $fresh->revision++;
             $fresh->save();
+            $fresh->syncMedia();
 
             return $fresh->revision;
         });
@@ -119,11 +120,11 @@ class ArticleController
 
         return response()->view('editorial.preview', [
             'article' => $draft,
-            'formatted' => $draft->content === null ? null : (new ArticlePreview)->render($draft->content),
+            'formatted' => $draft->content === null ? null : (new ArticlePreview)->forTenant($draft->tenant_id, $draft->content)->render($draft->content),
         ], headers: [
             'X-Robots-Tag' => 'noindex, nofollow',
             'Referrer-Policy' => 'no-referrer',
-            'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; img-src https:; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+            'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' https:; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
         ]);
     }
 
@@ -221,7 +222,7 @@ class ArticleController
         ]);
 
         if (array_key_exists('content', $data)) {
-            $data['content'] = (new ArticleDocument($request->getHost()))->validate($data['content']);
+            $data['content'] = (new ArticleDocument($request->getHost(), $article->tenant_id))->validate($data['content']);
         }
 
         try {
@@ -244,6 +245,7 @@ class ArticleController
                 }
                 $draft->save();
                 $draft->terms()->sync($termIds);
+                $draft->syncMedia();
             });
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['slug' => 'Este slug já está em uso neste portal.']);

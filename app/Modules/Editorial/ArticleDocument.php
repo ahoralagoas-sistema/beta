@@ -2,6 +2,7 @@
 
 namespace App\Modules\Editorial;
 
+use App\Modules\Media\Media;
 use Illuminate\Validation\ValidationException;
 
 final class ArticleDocument
@@ -26,7 +27,7 @@ final class ArticleDocument
 
     private int $nodes = 0;
 
-    public function __construct(private readonly string $portalHost) {}
+    public function __construct(private readonly string $portalHost, private readonly int $tenantId) {}
 
     public function validate(array $input): array
     {
@@ -35,7 +36,22 @@ final class ArticleDocument
             $this->invalid();
         }
 
-        return $this->node($input, 0);
+        $content = $this->node($input, 0);
+        $media = array_values(array_unique(self::mediaIds($content)));
+        if ($media !== [] && (count($media) > 64 || Media::query()->where('tenant_id', $this->tenantId)->whereIn('id', $media)->count() !== count($media))) {
+            $this->invalid();
+        }
+
+        return $content;
+    }
+
+    public static function mediaIds(array $node): array
+    {
+        if (($node['type'] ?? null) === 'publisherBlock' && ($node['attrs']['kind'] ?? null) === 'media') {
+            return [$node['attrs']['id']];
+        }
+
+        return array_merge([], ...array_map(self::mediaIds(...), $node['content'] ?? []));
     }
 
     private function node(array $input, int $depth): array
@@ -114,6 +130,9 @@ final class ArticleDocument
     {
         $kind = $attrs['kind'] ?? null;
         $caption = $attrs['caption'] ?? '';
+        if ($kind === 'media' && is_string($caption) && mb_strlen($caption) <= 500) {
+            return ['kind' => 'media', 'caption' => $caption, 'id' => $this->integer($attrs['id'] ?? null, 1, PHP_INT_MAX)];
+        }
         if (! in_array($kind, ['image', 'pdf', 'video', 'sponsor', 'box'], true) ||
             ! is_string($caption) || mb_strlen($caption) > 500 || ($kind !== 'pdf' && trim($caption) === '')) {
             $this->invalid();

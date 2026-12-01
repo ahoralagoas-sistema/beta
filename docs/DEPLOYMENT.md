@@ -1,6 +1,6 @@
 # Ambiente de testes na Hostinger
 
-Use um site novo ou subdomínio isolado com PHP 8.3+, Composer 2, PDO MySQL, HTTPS e banco separado. Para um site existente, confira o conteúdo, o backup e a raiz web antes de trocar o deploy. Proteja o ambiente de teste no servidor e use dados de teste.
+Use um site novo ou subdomínio isolado com PHP 8.3+, Composer 2, PDO MySQL, GD com WebP, HTTPS e banco separado. Para um site existente, confira o conteúdo, o backup e a raiz web antes de trocar o deploy. Proteja o ambiente de teste no servidor e use dados de teste.
 
 ## Preparar o release
 
@@ -16,3 +16,5 @@ Alterações posteriores de banco exigem backup verificado e revisão das migrat
 ## Processar o agendamento
 
 No cron da hospedagem, agende `cd /caminho/privado/do/release && /caminho/do/php artisan schedule:run` a cada minuto, usando o PHP e o diretório do release ativo. Confirme `php artisan schedule:list` e programe uma matéria de teste. A tarefa verifica o status, o tenant ativo e o horário em transação antes de publicar.
+
+Para a biblioteca, confira o GD em `composer check-platform-reqs` e WebP em `php -r 'var_export(gd_info());'`. AVIF é gerado automaticamente quando o GD o oferece. Ajuste os limites PHP de upload, POST e memória conforme o uso. O envio aceita até oito imagens com até 5 MB cada e limita dimensões e total de pixels no servidor.

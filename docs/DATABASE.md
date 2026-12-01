@@ -22,3 +22,5 @@ O documento TipTap é gravado em `articles.content` após validação da árvore
 `article_versions` guarda a versão anterior antes de cada edição, inclusive autosave. A restauração exige revisão atual e cria uma nova revisão. `editorial_comments` pertence a um artigo do mesmo portal. `editorial_tasks` guarda pautas, prazos em UTC, status e responsáveis elegíveis por portal.
 
 `articles.publish_at` e `published_at` registram a programação e a publicação em UTC. `article_transitions` guarda mudanças e notas de correção. `editorial_notifications` é restrita ao destinatário no tenant. As transições, auditoria e notificações são gravadas na mesma transação.
+
+`media` mantém metadados, hash SHA-256 único por portal, dimensões e variantes. Caminhos privados têm namespace por tenant. `article_media` é sincronizada com os blocos de biblioteca e exige o mesmo tenant dos dois lados por FKs compostas. Os originais ficam em armazenamento privado.

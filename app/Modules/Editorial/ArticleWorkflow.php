@@ -112,7 +112,7 @@ class ArticleWorkflow
         if ($article->content === null) {
             return trim((string) $article->body) !== '';
         }
-        $html = (new ArticlePreview)->render($article->content);
+        $html = (new ArticlePreview)->forTenant($article->tenant_id, $article->content)->render($article->content);
 
         return trim(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')) !== '' || str_contains($html, '<img ');
     }

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Editorial;
 
+use App\Modules\Media\Media;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -23,5 +24,11 @@ class Article extends Model
     {
         return $this->belongsToMany(EditorialTerm::class, 'article_terms')
             ->withPivotValue('tenant_id', $this->tenant_id);
+    }
+
+    public function syncMedia(): void
+    {
+        $this->belongsToMany(Media::class, 'article_media')->withPivotValue('tenant_id', $this->tenant_id)
+            ->sync(ArticleDocument::mediaIds($this->content ?? []));
     }
 }
