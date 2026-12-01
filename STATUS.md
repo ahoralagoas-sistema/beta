@@ -1,7 +1,7 @@
 # Status do projeto — Publisher
 
 Data de referência: 30/11/2026 (America/Maceio).
-Estado: **Fases 1–3 concluídas e publicadas no GitHub e validadas para testes**.
+Estado: **Fases 1–3 verificadas localmente e publicadas no GitHub**.
 Repositório de destino: https://github.com/ahoralagoas-sistema/beta
 
 ## Concluído
@@ -38,7 +38,7 @@ Repositório de destino: https://github.com/ahoralagoas-sistema/beta
 
 | Verificação | Resultado |
 |---|---|
-| `composer install`, `npm ci` | Executados em uma cópia limpa a partir dos lockfiles |
+| Instalação de produção local | Clone limpo do GitHub em `e4e69b5`, `composer install --no-dev`, `npm ci`, build, 15 migrations, caches de configuração/rotas/views, assets, login, `/up` e resposta 404 para `/.env` |
 | `composer validate --strict`, `composer check-platform-reqs` | Aprovados |
 | `php artisan migrate --no-interaction` | Quinze migrations verificadas em SQLite e MariaDB 11.4 |
 | `composer test` | 29 testes e 348 asserções em SQLite e MariaDB, cobrindo autenticação, 2FA, recuperação, isolamento, permissões e administração |
@@ -53,6 +53,6 @@ A verificação usou PHP 8.4.28, Node.js 24.22.3 e npm 11.19.1. O Composer resol
 
 - **Próxima etapa, F4.1:** provedores de IA, segredos criptografados, prompts e consumo.
 - Entrega real de recuperação de senha depende do transporte SMTP do ambiente de testes.
-- **Fases 4–8:** IA e automação, monetização, recursos de audiência, IA e automação, monetização, audiência e distribuição, módulos SaaS e preparação para produção. Cada item segue aberto no [ROADMAP.md](ROADMAP.md).
+- **Fases 4–8:** IA e automação, monetização, audiência e distribuição, módulos SaaS e preparação para produção. Cada item segue aberto no [ROADMAP.md](ROADMAP.md).
 
 A branch `main` foi publicada no GitHub. O hPanel exige autenticação. O ambiente de testes na Hostinger aguarda a autorização da conta e a inspeção do site de destino. A saída opcional de áudio não está implementada.
