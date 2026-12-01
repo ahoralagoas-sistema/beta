@@ -1,0 +1,30 @@
+# Changelog — Publisher
+
+Este arquivo registra alterações efetivamente realizadas. Adotar versionamento semântico para releases futuras. A seção Não lançado não representa uma versão operacional.
+
+## [Não lançado] — F1.1 — 2026-11-30
+
+### Adicionado
+
+- Base Laravel 13 com integração Vue 3/Inertia, TypeScript, Tailwind e build Vite.
+- Página inicial em português, rota de saúde e testes da fundação.
+- Configuração local, migrations padrão do Laravel, lockfiles, README, política de segurança e ADR.
+
+### Verificação
+
+- Instalação limpa com SQLite, 4 testes aprovados, compilação de assets e verificação da página em Chromium. Os comandos e pendências estão no STATUS.md.
+
+## Registro inicial — 2026-11-30
+### Adicionado
+- AGENTS.md: instruções permanentes de implementação e critérios de pronto.
+- ARCHITECTURE.md: arquitetura proposta para CMS independente, multiportal e modular.
+- ROADMAP.md: plano de implementação em oito fases, com dependências e critérios de aceite.
+- STATUS.md: estado inicial, pendências e instruções de bootstrap.
+- CHANGELOG.md: registro inicial de alterações.
+
+### Limitações
+- Entrega exclusivamente documental. Nenhum código de aplicação ou release funcional foi produzido.
+- Não foram executados testes, migrations, instalação de dependências, commits ou deploy.
+
+## Convenção para próximas entradas
+Registrar Adicionado, Alterado, Corrigido, Segurança e Removido conforme aplicável; vincular tarefas do ROADMAP e evidências do STATUS. Não registrar funcionalidades planejadas como implementadas.
