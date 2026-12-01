@@ -2,6 +2,11 @@
 
 Este arquivo registra alterações efetivamente realizadas. Adotar versionamento semântico para releases futuras. A seção Não lançado não representa uma versão operacional.
 
+## [Não lançado] — F4.2 parcial — 2026-12-01
+
+- Assistente textual por rascunho com sugestões persistidas, comparação, aprovação humana e descarte.
+- Aplicação explícita em título, resumo ou SEO, com histórico e proteção contra revisão desatualizada.
+
 ## [Não lançado] — F4.1 — 2026-12-01
 
 - Provedores OpenAI, Anthropic, Gemini e OpenRouter com modelos configuráveis, chave criptografada e teste explícito de conexão.

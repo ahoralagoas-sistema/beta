@@ -120,7 +120,7 @@ class AiAdminController
         $tenant = $this->tenant($request);
         $reply = $execution->run($tenant, $request->user(), $engine, 'test', 'Confirme a conexão com uma frase curta.');
 
-        return back()->with(['status' => 'O provedor respondeu ao teste.', 'aiReply' => mb_substr($reply, 0, 600)]);
+        return back()->with(['status' => 'O provedor respondeu ao teste.', 'aiReply' => mb_substr($reply['text'], 0, 600)]);
     }
 
     private function tenant(Request $request): Tenant

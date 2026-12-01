@@ -89,3 +89,5 @@ O fluxo editorial permite destacar uma notícia publicada como **Última hora** 
 Gestores podem abrir **IA** para registrar OpenAI, Anthropic, Gemini ou OpenRouter, escolher um modelo compatível com a API do provedor e configurar limites. Uma chave salva fica criptografada. O teste de conexão envia uma frase curta para o serviço selecionado e pode ser cobrado pelo provedor. Cadastre chaves somente pela administração HTTPS.
 
 O painel guarda versões de prompts por tarefa. O consumo reflete tokens e custo somente quando retornados pela API. O limite diário conta solicitações iniciadas, inclusive falhas, no horário de Maceió. Não há reenvio automático ao provedor.
+
+Nos rascunhos, use **Assistente de IA** para gerar uma sugestão de texto com o provedor e o prompt cadastrados. O resultado fica disponível para comparação e revisão. Título, resumo e SEO podem ser aplicados pelo editor enquanto a revisão de origem estiver atual. Os demais resultados textuais podem ser aprovados para uso manual. Use somente material autorizado ao solicitar sugestões.

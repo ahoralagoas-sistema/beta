@@ -34,3 +34,5 @@ O documento TipTap é gravado em `articles.content` após validação da árvore
 `article_daily_reads` agrega leituras por artigo, tenant e data em America/Maceio, sem gravar IP ou identidade na tabela. A sessão reduz recargas repetidas. `articles.breaking_until` guarda a expiração do destaque em UTC. `tenants.newsletter_url` guarda o destino HTTPS de inscrição quando configurado.
 
 `ai_providers` guarda modelo, estado, limites e chave API criptografada por serviço e tenant. `ai_prompts` mantém versões por tarefa. `ai_usage` reserva quota por dia no início da chamada e registra estado, tokens e custo informado, sem gravar o corpo da solicitação ou resposta.
+
+`ai_suggestions` vincula a sugestão, a solicitação registrada e o rascunho no mesmo tenant. Mantém o texto de referência, a revisão de origem, a decisão e a pessoa que revisou. A aplicação só ocorre mediante aprovação e grava uma revisão anterior do artigo na mesma transação.

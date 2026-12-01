@@ -115,6 +115,48 @@ class AiConfigurationTest extends TestCase
         ])->assertSessionHasErrors(['model'])->assertSessionMissing('_old_input.api_key');
     }
 
+    public function test_editor_must_review_an_ai_suggestion_before_it_can_update_the_draft(): void
+    {
+        $tenant = $this->signIn('norte.test');
+        $host = 'http://norte.test';
+        $this->patch($host.'/admin/ia/provedores/openai', [
+            'model' => 'test-model', 'enabled' => true, 'api_key' => 'fixture-key', 'daily_limit' => 5, 'output_limit' => 256,
+        ])->assertRedirect();
+        $this->post($host.'/admin/ia/prompts', ['task' => 'titles', 'instruction' => 'Proponha um título objetivo.'])->assertRedirect();
+        $this->post($host.'/admin/artigos', ['title' => 'Título original', 'slug' => 'teste', 'body' => 'O evento foi confirmado para quinta-feira.'])->assertRedirect();
+        $article = DB::table('articles')->where('tenant_id', $tenant)->value('id');
+        $url = $host."/admin/artigos/{$article}/assistente";
+
+        Http::preventStrayRequests();
+        Http::fake(['https://api.openai.com/v1/responses' => Http::response([
+            'output' => [['type' => 'message', 'content' => [['type' => 'output_text', 'text' => 'Evento confirmado para quinta-feira']]]],
+            'usage' => ['input_tokens' => 80, 'output_tokens' => 10],
+        ])]);
+        $this->post($url, ['task' => 'titles', 'engine' => 'openai'])->assertRedirect();
+        $suggestion = DB::table('ai_suggestions')->where('tenant_id', $tenant)->first();
+        $this->assertSame('pending', $suggestion->state);
+        $this->withoutVite()->get($url)->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Editorial/AiAssistant')->where('suggestions.data.0.baseline.title', 'Título original')
+            ->where('suggestions.data.0.state', 'pending')
+        );
+        $this->post($url, ['task' => 'titles', 'engine' => 'openai'])->assertRedirect();
+        $secondId = DB::table('ai_suggestions')->where('tenant_id', $tenant)->max('id');
+        $this->assertDatabaseHas('articles', ['id' => $article, 'title' => 'Título original', 'revision' => 0]);
+        Http::assertSent(fn (OutboundRequest $request) => str_contains($request['input'], 'confirmado para quinta-feira')
+            && str_contains($request['instructions'], 'Use apenas as informações fornecidas'));
+
+        $this->patch($url."/{$suggestion->id}", ['decision' => 'apply', 'field' => 'title', 'review_text' => 'Evento será realizado na quinta-feira'])
+            ->assertRedirect();
+        $this->assertDatabaseHas('articles', ['id' => $article, 'title' => 'Evento será realizado na quinta-feira', 'revision' => 1]);
+        $this->assertDatabaseHas('ai_suggestions', ['id' => $suggestion->id, 'state' => 'applied']);
+        $this->assertDatabaseHas('article_versions', ['article_id' => $article, 'revision' => 0]);
+        $this->patchJson($url."/{$secondId}", ['decision' => 'apply', 'field' => 'title', 'review_text' => 'Outro título'])->assertUnprocessable();
+        $this->assertDatabaseHas('ai_suggestions', ['id' => $secondId, 'state' => 'pending']);
+        $this->patchJson($url."/{$suggestion->id}", ['decision' => 'reject'])->assertUnprocessable();
+        $this->signIn('sul.test');
+        $this->get("http://sul.test/admin/artigos/{$article}/assistente")->assertNotFound();
+    }
+
     private function signIn(string $host, string $role = 'gestor'): int
     {
         $this->artisan('publisher:tenant-create', ['name' => $host, 'host' => $host])->assertSuccessful();

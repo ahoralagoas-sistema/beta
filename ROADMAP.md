@@ -28,6 +28,7 @@ Aceite: publicação visível na URL correta, SSR, sitemap válido, redirects e 
 ## Fase 4 — IA e automação (P1; depende F2/F3)
 - [x] F4.1 Adaptadores OpenAI, Gemini, Anthropic, OpenRouter e modelos compatíveis; segredos criptografados, prompts por tarefa, limites e consumo.
 - [ ] F4.2 Assistente editorial: títulos, revisão, resumo, SEO, tags, classificação, links, pautas, entrevistas, legendas, transcrição e imagens identificadas; comparação e aprovação humana.
+  - Entregue: sugestões textuais, comparação, aprovação manual, descarte e aplicação revisada em campos compatíveis. Pendentes: transcrição e geração de imagens identificadas.
 - [ ] F4.3 Fontes RSS/APIs/releases autorizados, regras por editoria, horários, filtros, direitos, frequência, logs e filas.
 - [ ] F4.4 Deduplicação URL/hash/ID/similaridade, retentativas, SSRF, rastreabilidade e rascunhos; publicação automática apenas quando autorizada e licenciada.
 Aceite: importar fixture autorizada sem duplicar; falhas tratadas; sugestão IA não altera artigo sem aprovação; custos reais ou identificados como estimativa.

@@ -3,6 +3,7 @@
 use App\Modules\Administration\PlatformController;
 use App\Modules\Administration\PortalAdminController;
 use App\Modules\AI\AiAdminController;
+use App\Modules\AI\AiAssistantController;
 use App\Modules\Editorial\ArticleController;
 use App\Modules\Editorial\ArticleWorkflowController;
 use App\Modules\Editorial\EditorialActivityController;
@@ -124,6 +125,9 @@ Route::prefix('admin')->middleware([ResolveTenant::class, EnsureTenantIdentity::
         Route::get('/artigos/{article}', [ArticleController::class, 'show'])->whereNumber('article')->name('editorial.article');
         Route::patch('/artigos/{article}', [ArticleController::class, 'update'])->whereNumber('article');
         Route::patch('/artigos/{article}/conteudo', [ArticleController::class, 'content'])->whereNumber('article')->middleware('throttle:60,1');
+        Route::get('/artigos/{article}/assistente', [AiAssistantController::class, 'index'])->whereNumber('article')->name('editorial.ai');
+        Route::post('/artigos/{article}/assistente', [AiAssistantController::class, 'generate'])->whereNumber('article')->middleware('throttle:10,1');
+        Route::patch('/artigos/{article}/assistente/{suggestion}', [AiAssistantController::class, 'review'])->whereNumber(['article', 'suggestion']);
         Route::get('/artigos/{article}/previa', [ArticleController::class, 'preview'])->whereNumber('article');
         Route::delete('/artigos/{article}', [ArticleController::class, 'destroy'])->whereNumber('article');
         Route::post('/artigos/lote', [ArticleWorkflowController::class, 'bulk']);
